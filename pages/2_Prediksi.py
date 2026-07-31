@@ -1,12 +1,16 @@
 import streamlit as st
-import pickle
-import numpy as np
 import pandas as pd
 import shap
-import matplotlib.pyplot as plt
 
 # import style
 import sys
+from utils.ui import (
+    page_header,
+    section_header,
+    metric_row,
+    success_card,
+    error_card,
+)
 
 st.set_page_config(page_title="Prediksi Churn", page_icon="🔍", layout="wide")
 sys.path.append(".")
@@ -16,26 +20,15 @@ apply_style()
 
 
 # Load model
-@st.cache_resource
-def load_model():
-    from xgboost import XGBClassifier
-    import shap
-
-    # Load model dari format native
-    model = XGBClassifier()
-    model.load_model("model/model.json")
-
-    # Buat explainer baru dari model yang diload
-    explainer = shap.TreeExplainer(model)
-
-    return model, explainer
-
+from utils.loader import load_model
 
 model, explainer = load_model()
 
-st.title("🔍 Prediksi Churn Pelanggan")
-st.markdown("Masukkan data pelanggan untuk memprediksi kemungkinan churn.")
-st.divider()
+page_header(
+    "Prediksi Churn Pelanggan",
+    "Masukkan data pelanggan untuk memprediksi kemungkinan churn.",
+    "🔍",
+)
 
 # Form input
 col1, col2, col3 = st.columns(3)
@@ -110,41 +103,46 @@ if st.button("🔮 Prediksi Sekarang", type="primary", width="stretch"):
         ]
     )
 
-    prediction = model.predict(input_data)[0]
-    probability = model.predict_proba(input_data)[0]
+    from utils.predictor import predict_single
+
+    prediction, probability = predict_single(model, input_data)
 
     # Hasil prediksi
     col_hasil1, col_hasil2 = st.columns(2)
 
     with col_hasil1:
         if prediction == 1:
-            st.error("⚠️ **CHURN** — Pelanggan ini berisiko berhenti berlangganan")
+            error_card(
+                "CHURN",
+                "Pelanggan diprediksi berisiko berhenti berlangganan.",
+            )
         else:
-            st.success(
-                "✅ **TIDAK CHURN** — Pelanggan ini kemungkinan akan tetap berlangganan"
+            success_card(
+                "TIDAK CHURN",
+                "Pelanggan diprediksi tetap berlangganan.",
             )
 
     with col_hasil2:
-        st.metric("Probabilitas Churn", f"{probability[1]*100:.1f}%")
-        st.metric("Probabilitas Tidak Churn", f"{probability[0]*100:.1f}%")
+        metric_row(
+            [
+                {"label": "Probabilitas Churn", "value": f"{probability[1]*100:.1f}%"},
+                {
+                    "label": "Probabilitas Tidak Churn",
+                    "value": f"{probability[0]*100:.1f}%",
+                },
+            ]
+        )
 
     # SHAP Waterfall
     st.divider()
-    st.subheader("📊 Penjelasan Prediksi (SHAP)")
-    st.caption("Faktor-faktor yang mempengaruhi prediksi untuk pelanggan ini")
-
-    shap_values = explainer.shap_values(input_data)
-
-    fig, ax = plt.subplots()
-    shap.plots.waterfall(
-        shap.Explanation(
-            values=shap_values[0],
-            base_values=explainer.expected_value,
-            data=input_data.iloc[0],
-            feature_names=input_data.columns.tolist(),
-        ),
-        show=False,
+    section_header(
+        "📊 Penjelasan Prediksi (SHAP)",
+        "Faktor-faktor yang mempengaruhi prediksi untuk pelanggan ini",
     )
-    plt.tight_layout()
-    st.pyplot(fig)
-    plt.close()
+
+    from utils.shap_utils import plot_waterfall
+
+    plot_waterfall(
+        explainer,
+        input_data,
+    )

@@ -6,13 +6,16 @@ import sys
 st.set_page_config(page_title="Beranda", page_icon="🏠", layout="wide")
 sys.path.append(".")
 from style import apply_style
+from utils.ui import page_header
 
 apply_style()
 
 
-st.title("📡 Sistem Prediksi Customer Churn")
-st.subheader("Berbasis Extreme Gradient Boosting (XGBoost) dan SHAP")
-st.divider()
+page_header(
+    "Sistem Prediksi Customer Churn",
+    "Berbasis Extreme Gradient Boosting (XGBoost) dan SHAP",
+    "📡",
+)
 
 col1, col2 = st.columns([2, 1])
 

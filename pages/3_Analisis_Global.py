@@ -1,6 +1,4 @@
 import streamlit as st
-import pickle
-import numpy as np
 import pandas as pd
 import shap
 import matplotlib.pyplot as plt
@@ -8,6 +6,11 @@ from xgboost import XGBClassifier
 
 # import style
 import sys
+from utils.ui import (
+    page_header,
+    section_header,
+    metric_row,
+)
 
 st.set_page_config(page_title="Analisis Global", page_icon="📊", layout="wide")
 
@@ -17,27 +20,16 @@ from style import apply_style
 apply_style()
 
 
-# =====================
-# Load Model
-# =====================
-@st.cache_resource
-def load_model():
-    model = XGBClassifier()
-    model.load_model("model/model.json")
-    explainer = shap.TreeExplainer(model)
-    return model, explainer
-
+from utils.loader import load_model
 
 model, explainer = load_model()
 
-# =====================
 # Header
-# =====================
-st.title("📊 Analisis Global Churn")
-st.markdown(
-    "Upload data pelanggan dalam format CSV untuk prediksi batch dan analisis SHAP secara menyeluruh."
+page_header(
+    "Analisis Global Churn",
+    "Upload data pelanggan dalam format CSV untuk prediksi batch dan analisis SHAP.",
+    "📊",
 )
-st.divider()
 
 # =====================
 # Disclaimer keamanan data
@@ -100,18 +92,11 @@ if uploaded_file is not None:
         # =====================
         # Preprocessing otomatis
         # =====================
-        # Preprocessing otomatis
         df_model = df_upload[FEATURES].copy()
 
-        # Encode Yes/No jika masih string
-        for col in ["International plan", "Voice mail plan"]:
-            if df_model[col].dtype == object:
-                df_model[col] = (
-                    df_model[col]
-                    .map({"Yes": 1, "No": 0, "Ya": 1, "Tidak": 0})
-                    .fillna(0)
-                    .astype(int)
-                )
+        from utils.preprocessing import preprocess_dataframe
+
+        df_model = preprocess_dataframe(df_model)
 
         # Pastikan semua kolom numerik
         df_model = df_model.apply(pd.to_numeric, errors="coerce").fillna(0)
@@ -119,7 +104,7 @@ if uploaded_file is not None:
         # =====================
         # Prediksi Batch
         # =====================
-        st.subheader("🔮 Hasil Prediksi Batch")
+        section_header("🔮 Hasil Prediksi Batch")
 
         predictions = model.predict(df_model)
         probabilities = model.predict_proba(df_model)[:, 1]
@@ -130,19 +115,26 @@ if uploaded_file is not None:
         ]
         df_result["Probabilitas Churn (%)"] = (probabilities * 100).round(2)
 
-        # Ringkasan
-        col1, col2, col3 = st.columns(3)
         total = len(predictions)
         churn_count = predictions.sum()
 
-        with col1:
-            st.metric("Total Pelanggan", total)
-        with col2:
-            st.metric(
-                "Prediksi Churn", churn_count, delta=f"{churn_count/total*100:.1f}%"
-            )
-        with col3:
-            st.metric("Prediksi Tidak Churn", total - churn_count)
+        metric_row(
+            [
+                {
+                    "label": "Total Pelanggan",
+                    "value": total,
+                },
+                {
+                    "label": "Prediksi Churn",
+                    "value": churn_count,
+                    "delta": f"{churn_count/total*100:.1f}%",
+                },
+                {
+                    "label": "Tidak Churn",
+                    "value": total - churn_count,
+                },
+            ]
+        )
 
         # Tabel hasil
         st.dataframe(
@@ -155,27 +147,27 @@ if uploaded_file is not None:
         # =====================
         # SHAP Summary Plot - Global
         # =====================
-        st.subheader("📈 SHAP Summary Plot — Interpretasi Global")
-        st.caption("Fitur yang paling mempengaruhi prediksi churn secara keseluruhan")
+        section_header(
+            "📈 SHAP Summary Plot — Interpretasi Global",
+            "Fitur yang paling mempengaruhi prediksi churn secara keseluruhan.",
+        )
 
-        with st.spinner("Menghitung SHAP values..."):
-            shap_values = explainer.shap_values(df_model)
+        from utils.shap_utils import plot_summary, plot_waterfall
 
-        fig1, ax1 = plt.subplots()
-        shap.summary_plot(shap_values, df_model, plot_type="dot", show=False)
-        plt.title("SHAP Summary Plot — Pengaruh Fitur terhadap Churn")
-        plt.tight_layout()
-        st.pyplot(fig1)
-        plt.close()
+        with st.spinner("Menghitung SHAP Values..."):
+            plot_summary(
+                explainer,
+                df_model,
+            )
 
         st.divider()
 
         # =====================
         # SHAP Lokal - Pilih Pelanggan
         # =====================
-        st.subheader("🔍 Interpretasi Lokal — Analisis Per Pelanggan")
-        st.caption(
-            "Pilih nomor pelanggan untuk melihat alasan prediksi secara individual"
+        section_header(
+            "🔍 Interpretasi Lokal — Analisis Per Pelanggan",
+            "Pilih pelanggan untuk melihat interpretasi SHAP secara individual.",
         )
 
         selected_idx = st.number_input(
@@ -207,18 +199,10 @@ if uploaded_file is not None:
 
         # Waterfall plot untuk pelanggan terpilih
         fig2, ax2 = plt.subplots()
-        shap.plots.waterfall(
-            shap.Explanation(
-                values=shap_values[selected_idx],
-                base_values=explainer.expected_value,
-                data=df_model.iloc[selected_idx],
-                feature_names=df_model.columns.tolist(),
-            ),
-            show=False,
+        plot_waterfall(
+            explainer,
+            df_model.iloc[[selected_idx]],
         )
-        plt.tight_layout()
-        st.pyplot(fig2)
-        plt.close()
 
     except Exception as e:
         st.error(f"❌ Terjadi kesalahan: {str(e)}")
