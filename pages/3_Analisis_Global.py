@@ -1,238 +1,375 @@
-import streamlit as st
 import pandas as pd
-import shap
-import matplotlib.pyplot as plt
-from xgboost import XGBClassifier
+import streamlit as st
 
-# import style
-import sys
-from utils.ui import (
+from style import (
+    apply_style,
     page_header,
-    section_header,
-    metric_row,
+    section_title,
 )
 
-st.set_page_config(page_title="Analisis Global", page_icon="📊", layout="wide")
+from utils.loader import load_model
+from utils.predictor import predict_batch
+from utils.preprocessing import prepare_features
+from utils.shap_utils import (
+    plot_summary,
+    plot_waterfall,
+)
 
-sys.path.append(".")
-from style import apply_style
+FEATURES = [
+    "Call  Failure",
+    "Complains",
+    "Subscription  Length",
+    "Charge  Amount",
+    "Seconds of Use",
+    "Frequency of use",
+    "Frequency of SMS",
+    "Distinct Called Numbers",
+    "Age Group",
+    "Tariff Plan",
+    "Status",
+    "Age",
+    "Customer Value",
+]
+
+
+st.set_page_config(
+    page_title="Analisis Data Pelanggan",
+    layout="wide",
+)
 
 apply_style()
 
 
-from utils.loader import load_model
-
 model, explainer = load_model()
 
-# Header
+
 page_header(
-    "Analisis Global Churn",
-    "Upload data pelanggan dalam format CSV untuk prediksi batch dan analisis SHAP.",
-    "📊",
+    "MODUL 02",
+    "Analisis Data Pelanggan",
+    "Prediksi batch serta interpretasi kontribusi fitur pada kumpulan observasi.",
 )
 
-# =====================
-# Disclaimer keamanan data
-# =====================
-st.info(
-    "🔒 **Keamanan Data**: File yang diupload hanya diproses di memori secara lokal "
-    "dan tidak disimpan ke server manapun. Data tidak akan keluar dari sesi ini."
+st.divider()
+
+
+# =========================================================
+# UPLOAD
+# =========================================================
+
+section_title(
+    "Input data",
+    "Unggah file CSV dengan struktur fitur yang sama seperti dataset penelitian.",
 )
 
-# =====================
-# Definisi fitur yang digunakan
-# =====================
-FEATURES = [
-    "Account length",
-    "International plan",
-    "Voice mail plan",
-    "Number vmail messages",
-    "Total day minutes",
-    "Total day calls",
-    "Total eve minutes",
-    "Total eve calls",
-    "Total night minutes",
-    "Total night calls",
-    "Total intl minutes",
-    "Total intl calls",
-    "Customer service calls",
-]
 
-# =====================
-# Upload CSV
-# =====================
 uploaded_file = st.file_uploader(
-    "Upload file CSV data pelanggan",
+    "Pilih file CSV",
     type=["csv"],
-    help="File harus memiliki kolom yang sesuai dengan fitur model",
+    accept_multiple_files=False,
 )
 
-if uploaded_file is not None:
-    try:
-        # Baca data
-        df_upload = pd.read_csv(uploaded_file)
 
-        st.success(
-            f"✅ File berhasil dimuat: {df_upload.shape[0]} baris, {df_upload.shape[1]} kolom"
-        )
+if uploaded_file is None:
 
-        # Tampilkan preview
-        with st.expander("👁️ Preview Data (5 baris pertama)"):
-            st.dataframe(df_upload.head())
+    with st.container(
+        border=True,
+    ):
 
-        # =====================
-        # Validasi kolom
-        # =====================
-        missing_cols = [col for col in FEATURES if col not in df_upload.columns]
+        st.markdown("### Format data")
 
-        if missing_cols:
-            st.error(f"❌ Kolom berikut tidak ditemukan dalam file: {missing_cols}")
-            st.stop()
+        st.write("""
+            File CSV harus memiliki 13 fitur yang digunakan model.
+            Kolom **Churn** tidak diperlukan untuk menghasilkan prediksi.
+            """)
 
-        # =====================
-        # Preprocessing otomatis
-        # =====================
-        df_model = df_upload[FEATURES].copy()
+        with st.expander(
+            "Lihat struktur kolom",
+            expanded=False,
+        ):
 
-        from utils.preprocessing import preprocess_dataframe
-
-        df_model = preprocess_dataframe(df_model)
-
-        # Pastikan semua kolom numerik
-        df_model = df_model.apply(pd.to_numeric, errors="coerce").fillna(0)
-
-        # =====================
-        # Prediksi Batch
-        # =====================
-        section_header("🔮 Hasil Prediksi Batch")
-
-        predictions = model.predict(df_model)
-        probabilities = model.predict_proba(df_model)[:, 1]
-
-        df_result = df_upload.copy()
-        df_result["Prediksi"] = [
-            "⚠️ Churn" if p == 1 else "✅ Tidak Churn" for p in predictions
-        ]
-        df_result["Probabilitas Churn (%)"] = (probabilities * 100).round(2)
-
-        total = len(predictions)
-        churn_count = predictions.sum()
-
-        metric_row(
-            [
+            schema = pd.DataFrame(
                 {
-                    "label": "Total Pelanggan",
-                    "value": total,
-                },
-                {
-                    "label": "Prediksi Churn",
-                    "value": churn_count,
-                    "delta": f"{churn_count/total*100:.1f}%",
-                },
-                {
-                    "label": "Tidak Churn",
-                    "value": total - churn_count,
-                },
-            ]
-        )
-
-        # Tabel hasil
-        st.dataframe(
-            df_result[["Prediksi", "Probabilitas Churn (%)"] + FEATURES],
-            width="stretch",
-        )
-
-        st.divider()
-
-        # =====================
-        # SHAP Summary Plot - Global
-        # =====================
-        section_header(
-            "📈 SHAP Summary Plot — Interpretasi Global",
-            "Fitur yang paling mempengaruhi prediksi churn secara keseluruhan.",
-        )
-
-        from utils.shap_utils import plot_summary, plot_waterfall
-
-        with st.spinner("Menghitung SHAP Values..."):
-            plot_summary(
-                explainer,
-                df_model,
+                    "Kolom": FEATURES,
+                }
             )
 
-        st.divider()
-
-        # =====================
-        # SHAP Lokal - Pilih Pelanggan
-        # =====================
-        section_header(
-            "🔍 Interpretasi Lokal — Analisis Per Pelanggan",
-            "Pilih pelanggan untuk melihat interpretasi SHAP secara individual.",
-        )
-
-        selected_idx = st.number_input(
-            "Nomor pelanggan (index)",
-            min_value=0,
-            max_value=len(df_model) - 1,
-            value=0,
-            step=1,
-        )
-
-        col_info, col_pred = st.columns(2)
-
-        with col_info:
-            st.markdown("**Data Pelanggan:**")
             st.dataframe(
-                df_model.iloc[[selected_idx]].T.rename(columns={selected_idx: "Nilai"})
+                schema,
+                hide_index=True,
+                width="stretch",
             )
 
-        with col_pred:
-            pred_label = predictions[selected_idx]
-            pred_prob = probabilities[selected_idx]
+    st.stop()
 
-            if pred_label == 1:
-                st.error(f"⚠️ Prediksi: **CHURN**")
-            else:
-                st.success(f"✅ Prediksi: **TIDAK CHURN**")
 
-            st.metric("Probabilitas Churn", f"{pred_prob*100:.1f}%")
+# =========================================================
+# READ DATA
+# =========================================================
 
-        # Waterfall plot untuk pelanggan terpilih
-        fig2, ax2 = plt.subplots()
-        plot_waterfall(
-            explainer,
-            df_model.iloc[[selected_idx]],
+try:
+
+    raw_data = pd.read_csv(uploaded_file)
+
+except Exception as error:
+
+    st.error(f"File tidak dapat dibaca: {error}")
+
+    st.stop()
+
+
+# =========================================================
+# VALIDATION
+# =========================================================
+
+try:
+
+    data = prepare_features(raw_data)
+
+except ValueError as error:
+
+    st.error(str(error))
+
+    st.stop()
+
+
+# =========================================================
+# DATA INFO
+# =========================================================
+
+with st.container(
+    border=True,
+):
+
+    info_1, info_2, info_3 = st.columns(
+        3,
+        gap="large",
+    )
+
+    with info_1:
+
+        st.metric(
+            "Observasi",
+            f"{len(data):,}",
         )
 
-    except Exception as e:
-        st.error(f"❌ Terjadi kesalahan: {str(e)}")
+    with info_2:
+
+        st.metric(
+            "Fitur model",
+            len(FEATURES),
+        )
+
+    with info_3:
+
+        duplicate_count = int(data.duplicated().sum())
+
+        st.metric(
+            "Duplikat",
+            duplicate_count,
+        )
+
+
+if duplicate_count > 0:
+
+    st.warning(
+        f"Terdapat {duplicate_count} baris duplikat. "
+        "Aplikasi tidak menghapusnya secara otomatis."
+    )
+
+
+with st.expander(
+    "Pratinjau data",
+    expanded=False,
+):
+
+    st.dataframe(
+        raw_data.head(10),
+        width="stretch",
+    )
+
+
+st.divider()
+
+
+# =========================================================
+# PREDICTION
+# =========================================================
+
+section_title(
+    "Hasil prediksi",
+)
+
+
+with st.spinner("Menjalankan prediksi..."):
+
+    predictions, probabilities = predict_batch(
+        model,
+        data,
+    )
+
+
+total = len(predictions)
+
+churn_count = int((predictions == 1).sum())
+
+non_churn_count = int((predictions == 0).sum())
+
+
+result_1, result_2, result_3 = st.columns(
+    3,
+    gap="large",
+)
+
+
+with result_1:
+
+    st.metric(
+        "Total observasi",
+        f"{total:,}",
+    )
+
+
+with result_2:
+
+    st.metric(
+        "Prediksi churn",
+        f"{churn_count:,}",
+    )
+
+
+with result_3:
+
+    st.metric(
+        "Prediksi tidak churn",
+        f"{non_churn_count:,}",
+    )
+
+
+st.write("")
+
+
+# =========================================================
+# RESULT TABLE
+# =========================================================
+
+result = raw_data.copy()
+
+
+result["Prediksi"] = ["Churn" if value == 1 else "Tidak Churn" for value in predictions]
+
+
+result["Probabilitas Churn (%)"] = (probabilities * 100).round(2)
+
+
+st.dataframe(
+    result,
+    width="stretch",
+    height=430,
+)
+
+
+csv_result = result.to_csv(index=False).encode("utf-8")
+
+
+st.download_button(
+    "Unduh hasil prediksi",
+    data=csv_result,
+    file_name="hasil_prediksi_churn.csv",
+    mime="text/csv",
+    width="content",
+)
+
+
+st.divider()
+
+
+# =========================================================
+# GLOBAL SHAP
+# =========================================================
+
+section_title(
+    "Interpretasi global",
+    "Kontribusi fitur terhadap output model pada kumpulan observasi.",
+)
+
+
+with st.spinner("Menghitung nilai SHAP..."):
+
+    plot_summary(
+        explainer,
+        data,
+    )
+
+
+st.caption(
+    "Interpretasi global menunjukkan pola kontribusi fitur "
+    "yang dipelajari model dan bukan hubungan sebab-akibat."
+)
+
+
+st.divider()
+
+
+# =========================================================
+# LOCAL SHAP
+# =========================================================
+
+section_title(
+    "Interpretasi satu observasi",
+    "Pilih baris untuk melihat kontribusi fitur terhadap satu prediksi.",
+)
+
+
+selected_index = st.number_input(
+    "Nomor baris",
+    min_value=0,
+    max_value=max(len(data) - 1, 0),
+    value=0,
+    step=1,
+)
+
+
+selected_data = data.iloc[[selected_index]]
+
+
+selected_prediction = int(predictions[selected_index])
+
+selected_probability = float(probabilities[selected_index])
+
+
+if selected_prediction == 1:
+
+    st.error(
+        f"Churn · probabilitas {selected_probability * 100:.2f}%",
+    )
 
 else:
-    # Tampilkan panduan format file
-    st.subheader("📋 Format File yang Diperlukan")
-    st.markdown("File CSV harus memiliki kolom-kolom berikut:")
 
-    contoh = pd.DataFrame(
-        [
-            {
-                "Account length": 100,
-                "International plan": "No",
-                "Voice mail plan": "No",
-                "Number vmail messages": 0,
-                "Total day minutes": 180.0,
-                "Total day calls": 100,
-                "Total eve minutes": 200.0,
-                "Total eve calls": 100,
-                "Total night minutes": 200.0,
-                "Total night calls": 100,
-                "Total intl minutes": 10.0,
-                "Total intl calls": 4,
-                "Customer service calls": 1,
-            }
-        ]
+    st.success(
+        f"Tidak Churn · probabilitas {selected_probability * 100:.2f}%",
     )
 
-    st.dataframe(contoh, width="stretch")
-    st.caption(
-        "Kolom International plan dan Voice mail plan bisa berisi Yes/No atau Ya/Tidak"
+
+with st.expander(
+    "Lihat nilai fitur",
+    expanded=False,
+):
+
+    st.dataframe(
+        selected_data.T.rename(columns={selected_index: "Nilai"}),
+        width="stretch",
     )
+
+
+with st.spinner("Menghitung interpretasi lokal..."):
+
+    plot_waterfall(
+        explainer,
+        selected_data,
+    )
+
+
+st.caption(
+    "Interpretasi lokal menjelaskan kontribusi fitur terhadap "
+    "prediksi observasi yang dipilih."
+)

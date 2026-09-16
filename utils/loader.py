@@ -1,22 +1,23 @@
 import streamlit as st
-import pickle
-import numpy as np
-import pandas as pd
 import shap
-import matplotlib.pyplot as plt
 from xgboost import XGBClassifier
+
+MODEL_PATH = "model/model.json"
 
 
 @st.cache_resource
 def load_model():
-    from xgboost import XGBClassifier
-    import shap
+    """
+    Load the trained XGBoost model and its SHAP TreeExplainer.
 
-    # Load model dari format native
+    The model is cached so Streamlit does not reload the JSON
+    every time the user interacts with the page.
+    """
+
     model = XGBClassifier()
-    model.load_model("models/model.json")
 
-    # Buat explainer baru dari model yang diload
+    model.load_model(MODEL_PATH)
+
     explainer = shap.TreeExplainer(model)
 
     return model, explainer

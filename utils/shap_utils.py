@@ -3,50 +3,89 @@ import shap
 import streamlit as st
 
 
-def plot_waterfall(explainer, input_data):
+def _dark_figure(width=9, height=5.5):
+    fig = plt.figure(
+        figsize=(width, height),
+        facecolor="#151922",
+    )
+
+    return fig
+
+
+def plot_waterfall(
+    explainer,
+    data,
+):
     """
-    Menampilkan SHAP Waterfall Plot untuk satu pelanggan.
+    Display local SHAP waterfall explanation.
     """
 
-    shap_values = explainer.shap_values(input_data)
+    explanation = explainer(
+        data,
+        check_additivity=False,
+    )[0]
 
-    fig, ax = plt.subplots()
+    fig = _dark_figure()
 
     shap.plots.waterfall(
-        shap.Explanation(
-            values=shap_values[0],
-            base_values=explainer.expected_value,
-            data=input_data.iloc[0],
-            feature_names=input_data.columns.tolist(),
-        ),
+        explanation,
+        max_display=13,
         show=False,
     )
 
+    ax = plt.gca()
+
+    ax.set_facecolor("#151922")
+
+    for text in ax.get_xticklabels() + ax.get_yticklabels():
+        text.set_color("#E6E8EB")
+
     plt.tight_layout()
-    st.pyplot(fig)
-    plt.close()
+
+    st.pyplot(
+        fig,
+        use_container_width=True,
+    )
+
+    plt.close(fig)
 
 
-def plot_summary(explainer, df_model):
+def plot_summary(
+    explainer,
+    data,
+):
     """
-    Menampilkan SHAP Summary Plot untuk analisis global.
+    Display global SHAP beeswarm plot.
     """
 
-    shap_values = explainer.shap_values(df_model)
+    explanation = explainer(
+        data,
+        check_additivity=False,
+    )
 
-    fig, ax = plt.subplots()
+    fig = _dark_figure(
+        width=9,
+        height=6,
+    )
 
-    shap.summary_plot(
-        shap_values,
-        df_model,
-        plot_type="dot",
+    shap.plots.beeswarm(
+        explanation,
+        max_display=13,
         show=False,
     )
 
-    plt.title("SHAP Summary Plot — Pengaruh Fitur terhadap Churn")
+    ax = plt.gca()
+
+    ax.set_facecolor("#151922")
+
+    for text in ax.get_xticklabels() + ax.get_yticklabels():
+        text.set_color("#E6E8EB")
 
     plt.tight_layout()
 
-    st.pyplot(fig)
+    st.pyplot(
+        fig,
+        use_container_width=True,
+    )
 
-    plt.close()
+    plt.close(fig)
