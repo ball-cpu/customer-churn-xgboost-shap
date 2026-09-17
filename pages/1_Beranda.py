@@ -15,7 +15,7 @@ apply_style()
 
 
 page_header(
-    "SKRIPSI · TEKNIK INFORMATIKA",
+    # "SKRIPSI · TEKNIK INFORMATIKA",
     "Analisis Customer Churn",
     "Implementasi XGBoost dan SHAP untuk klasifikasi serta interpretasi prediksi customer churn.",
 )

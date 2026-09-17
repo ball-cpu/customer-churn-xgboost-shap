@@ -12,6 +12,7 @@ from utils.predictor import predict_batch
 from utils.preprocessing import prepare_features
 from utils.shap_utils import (
     plot_summary,
+    plot_global_importance,
     plot_waterfall,
 )
 
@@ -31,6 +32,10 @@ FEATURES = [
     "Customer Value",
 ]
 
+
+# =========================================================
+# PAGE
+# =========================================================
 
 st.set_page_config(
     page_title="Analisis Data Pelanggan",
@@ -84,7 +89,6 @@ if uploaded_file is None:
 
         with st.expander(
             "Lihat struktur kolom",
-            expanded=False,
         ):
 
             schema = pd.DataFrame(
@@ -103,7 +107,7 @@ if uploaded_file is None:
 
 
 # =========================================================
-# READ DATA
+# READ FILE
 # =========================================================
 
 try:
@@ -118,7 +122,7 @@ except Exception as error:
 
 
 # =========================================================
-# VALIDATION
+# VALIDATE
 # =========================================================
 
 try:
@@ -136,32 +140,33 @@ except ValueError as error:
 # DATA INFO
 # =========================================================
 
+duplicate_count = int(data.duplicated().sum())
+
+
 with st.container(
     border=True,
 ):
 
-    info_1, info_2, info_3 = st.columns(
+    info1, info2, info3 = st.columns(
         3,
         gap="large",
     )
 
-    with info_1:
+    with info1:
 
         st.metric(
             "Observasi",
             f"{len(data):,}",
         )
 
-    with info_2:
+    with info2:
 
         st.metric(
             "Fitur model",
             len(FEATURES),
         )
 
-    with info_3:
-
-        duplicate_count = int(data.duplicated().sum())
+    with info3:
 
         st.metric(
             "Duplikat",
@@ -173,13 +178,12 @@ if duplicate_count > 0:
 
     st.warning(
         f"Terdapat {duplicate_count} baris duplikat. "
-        "Aplikasi tidak menghapusnya secara otomatis."
+        "Aplikasi tidak menghapus duplikasi secara otomatis."
     )
 
 
 with st.expander(
     "Pratinjau data",
-    expanded=False,
 ):
 
     st.dataframe(
@@ -192,11 +196,12 @@ st.divider()
 
 
 # =========================================================
-# PREDICTION
+# BATCH PREDICTION
 # =========================================================
 
 section_title(
     "Hasil prediksi",
+    "Klasifikasi yang dihasilkan oleh model XGBoost.",
 )
 
 
@@ -215,13 +220,13 @@ churn_count = int((predictions == 1).sum())
 non_churn_count = int((predictions == 0).sum())
 
 
-result_1, result_2, result_3 = st.columns(
+col1, col2, col3 = st.columns(
     3,
     gap="large",
 )
 
 
-with result_1:
+with col1:
 
     st.metric(
         "Total observasi",
@@ -229,7 +234,7 @@ with result_1:
     )
 
 
-with result_2:
+with col2:
 
     st.metric(
         "Prediksi churn",
@@ -237,7 +242,7 @@ with result_2:
     )
 
 
-with result_3:
+with col3:
 
     st.metric(
         "Prediksi tidak churn",
@@ -249,7 +254,7 @@ st.write("")
 
 
 # =========================================================
-# RESULT TABLE
+# RESULT DATAFRAME
 # =========================================================
 
 result = raw_data.copy()
@@ -289,7 +294,7 @@ st.divider()
 
 section_title(
     "Interpretasi global",
-    "Kontribusi fitur terhadap output model pada kumpulan observasi.",
+    "Distribusi kontribusi fitur terhadap output model pada seluruh observasi.",
 )
 
 
@@ -302,8 +307,34 @@ with st.spinner("Menghitung nilai SHAP..."):
 
 
 st.caption(
-    "Interpretasi global menunjukkan pola kontribusi fitur "
-    "yang dipelajari model dan bukan hubungan sebab-akibat."
+    "Beeswarm menunjukkan distribusi kontribusi SHAP untuk setiap fitur. "
+    "Posisi ke kanan menunjukkan kontribusi positif terhadap output model, "
+    "sedangkan posisi ke kiri menunjukkan kontribusi negatif."
+)
+
+
+st.write("")
+
+
+# =========================================================
+# MEAN ABSOLUTE SHAP
+# =========================================================
+
+section_title(
+    "Peringkat kontribusi fitur",
+    "Mean |SHAP| digunakan untuk melihat besarnya kontribusi rata-rata setiap fitur.",
+)
+
+
+plot_global_importance(
+    explainer,
+    data,
+)
+
+
+st.caption(
+    "Semakin besar nilai Mean |SHAP|, semakin besar kontribusi rata-rata "
+    "fitur terhadap output model."
 )
 
 
@@ -316,14 +347,17 @@ st.divider()
 
 section_title(
     "Interpretasi satu observasi",
-    "Pilih baris untuk melihat kontribusi fitur terhadap satu prediksi.",
+    "Pilih satu baris untuk melihat kontribusi fitur terhadap prediksi individu.",
 )
 
 
 selected_index = st.number_input(
     "Nomor baris",
     min_value=0,
-    max_value=max(len(data) - 1, 0),
+    max_value=max(
+        len(data) - 1,
+        0,
+    ),
     value=0,
     step=1,
 )
@@ -339,20 +373,15 @@ selected_probability = float(probabilities[selected_index])
 
 if selected_prediction == 1:
 
-    st.error(
-        f"Churn · probabilitas {selected_probability * 100:.2f}%",
-    )
+    st.error(f"Churn · probabilitas " f"{selected_probability * 100:.2f}%")
 
 else:
 
-    st.success(
-        f"Tidak Churn · probabilitas {selected_probability * 100:.2f}%",
-    )
+    st.success(f"Tidak Churn · probabilitas " f"{selected_probability * 100:.2f}%")
 
 
 with st.expander(
     "Lihat nilai fitur",
-    expanded=False,
 ):
 
     st.dataframe(
@@ -370,6 +399,6 @@ with st.spinner("Menghitung interpretasi lokal..."):
 
 
 st.caption(
-    "Interpretasi lokal menjelaskan kontribusi fitur terhadap "
-    "prediksi observasi yang dipilih."
+    "Waterfall plot menjelaskan kontribusi masing-masing fitur "
+    "terhadap output model untuk observasi yang dipilih."
 )

@@ -13,7 +13,7 @@ def apply_style():
         :root {
             --bg: #0E1117;
             --surface: #151922;
-            --surface-2: #1A1F29;
+            --surface-2: #1B202A;
             --border: #282E39;
 
             --text: #E6E8EB;
@@ -28,7 +28,7 @@ def apply_style():
 
 
         /* =========================================================
-           MAIN APP
+           APP
         ========================================================= */
 
         .stApp {
@@ -134,37 +134,18 @@ def apply_style():
 
 
         /* =========================================================
-           METRICS
-        ========================================================= */
-
-        div[data-testid="stMetric"] {
-            background: transparent;
-            border: none;
-            padding: 0.15rem 0;
-        }
-
-        div[data-testid="stMetricLabel"] {
-            color: var(--muted);
-        }
-
-        div[data-testid="stMetricValue"] {
-            color: var(--text);
-        }
-
-
-        /* =========================================================
            INPUTS
         ========================================================= */
 
         div[data-baseweb="select"] > div {
-            background: #151922;
+            background: var(--surface);
             border-color: #303744;
             border-radius: 7px;
         }
 
         input,
         textarea {
-            background: #151922 !important;
+            background: var(--surface) !important;
             color: var(--text) !important;
             border-color: #303744 !important;
             border-radius: 7px !important;
@@ -201,6 +182,25 @@ def apply_style():
 
 
         /* =========================================================
+           METRIC
+        ========================================================= */
+
+        div[data-testid="stMetric"] {
+            background: transparent;
+            border: none;
+            padding: 0.15rem 0;
+        }
+
+        div[data-testid="stMetricLabel"] {
+            color: var(--muted);
+        }
+
+        div[data-testid="stMetricValue"] {
+            color: var(--text);
+        }
+
+
+        /* =========================================================
            DATAFRAME
         ========================================================= */
 
@@ -223,10 +223,10 @@ def apply_style():
 
 
         /* =========================================================
-           SHAP / MATPLOTLIB IMAGE
+           ALERT
         ========================================================= */
 
-        [data-testid="stImage"] img {
+        [data-testid="stAlert"] {
             border-radius: 8px;
         }
 

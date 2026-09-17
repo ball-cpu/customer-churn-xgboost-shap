@@ -8,10 +8,8 @@ MODEL_PATH = "model/model.json"
 @st.cache_resource
 def load_model():
     """
-    Load the trained XGBoost model and its SHAP TreeExplainer.
-
-    The model is cached so Streamlit does not reload the JSON
-    every time the user interacts with the page.
+    Memuat model XGBoost yang telah dilatih
+    serta TreeExplainer untuk interpretasi SHAP.
     """
 
     model = XGBClassifier()

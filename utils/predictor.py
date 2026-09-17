@@ -6,11 +6,11 @@ def predict_single(
     data: pd.DataFrame,
 ):
     """
-    Predict a single observation.
+    Prediksi satu observasi.
 
-    Returns:
-        prediction: integer class
-        probabilities: [P(non-churn), P(churn)]
+    probabilities:
+        index 0 = non-churn
+        index 1 = churn
     """
 
     prediction = int(model.predict(data)[0])
@@ -25,7 +25,7 @@ def predict_batch(
     data: pd.DataFrame,
 ):
     """
-    Predict multiple observations.
+    Prediksi beberapa observasi sekaligus.
     """
 
     predictions = model.predict(data).astype(int)
