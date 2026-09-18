@@ -16,20 +16,21 @@ apply_style()
 
 
 page_header(
-    "SKRIPSI · TEKNIK INFORMATIKA",
-    "Analisis Customer Churn",
-    "Implementasi XGBoost dan SHAP untuk klasifikasi serta interpretasi prediksi customer churn.",
+    "Analisis Faktor-Faktor Kunci yang Memengaruhi Customer Churn",
+    "Implementasi model Extreme Gradient Boosting (XGBoost) "
+    "dan metode SHapley Additive exPlanations (SHAP) "
+    "untuk klasifikasi dan interpretasi prediksi customer churn",
 )
 
 st.divider()
 
 
 # =========================================================
-# INTRODUCTION
+# PENELITIAN + INFORMASI
 # =========================================================
 
 left, right = st.columns(
-    [1.45, 1],
+    [1.55, 1],
     gap="large",
 )
 
@@ -40,13 +41,22 @@ with left:
 
     st.write("""
         Penelitian ini menggunakan **Extreme Gradient Boosting (XGBoost)**
-        sebagai model klasifikasi untuk memprediksi customer churn.
+        sebagai model klasifikasi untuk memprediksi customer churn
         """)
 
     st.write("""
-        Metode **SHapley Additive exPlanations (SHAP)** digunakan
-        untuk menjelaskan kontribusi fitur terhadap hasil prediksi
-        model pada tingkat global dan lokal.
+        Metode **SHapley Additive exPlanations (SHAP)** digunakan untuk
+        menjelaskan kontribusi fitur terhadap hasil prediksi model
+        pada tingkat global dan lokal
+        """)
+
+    st.write("")
+
+    st.markdown("""
+        **Alur penelitian**
+
+        Data pelanggan → prapemrosesan → XGBoost → evaluasi →
+        interpretasi SHAP
         """)
 
 
@@ -56,7 +66,7 @@ with right:
         border=True,
     ):
 
-        st.markdown("**Informasi penelitian**")
+        st.markdown("### Informasi penelitian")
 
         st.write("**Dataset**")
 
@@ -66,86 +76,80 @@ with right:
 
         st.caption("UCI Machine Learning Repository")
 
-        st.write("**DOI**")
+        st.markdown(f"""
+            **DOI**
+            [10.24432/C5JW3Z]({DATASET_INFO["doi_url"]})
+            """)
 
-        st.code(
-            DATASET_INFO["doi"],
-            language=None,
-        )
-
-        st.link_button(
-            "Buka dataset UCI",
-            DATASET_INFO["url"],
-            width="content",
-        )
+        st.write("")
 
 
 st.divider()
 
 
 # =========================================================
-# DATASET SUMMARY
+# DATA PENELITIAN
 # =========================================================
 
 section_title("Data penelitian")
 
 
-data1, data2, data3 = st.columns(
+dataset1, dataset2, dataset3 = st.columns(
     3,
     gap="large",
 )
 
 
-with data1:
+with dataset1:
 
     st.metric(
         "Observasi awal",
         f"{DATASET_INFO['instances_initial']:,}",
     )
 
-    st.caption("Jumlah observasi pada dataset UCI.")
+    st.caption("Data sebelum pemeriksaan duplikasi")
 
 
-with data2:
+with dataset2:
 
     st.metric(
-        "Duplikat dihapus",
+        "Duplikat",
         f"{DATASET_INFO['duplicates_removed']:,}",
     )
 
-    st.caption("Hasil pemeriksaan kualitas data.")
+    st.caption("Observasi yang dihapus sebelum pemodelan")
 
 
-with data3:
+with dataset3:
 
     st.metric(
         "Data pemodelan",
         f"{DATASET_INFO['instances_modeling']:,}",
     )
 
-    st.caption("Observasi setelah penghapusan duplikasi.")
+    st.caption("Data setelah penghapusan duplikasi")
 
 
 st.divider()
 
 
 # =========================================================
-# MODEL PERFORMANCE
+# PERFORMA MODEL
 # =========================================================
 
 section_title(
     "Performa model",
-    "Hasil evaluasi XGBoost pada data uji.",
+    "Hasil evaluasi XGBoost pada 570 data uji",
 )
 
 
-metric1, metric2, metric3, metric4 = st.columns(
+m1, m2, m3, m4 = st.columns(
     4,
     gap="large",
 )
 
 
-with metric1:
+with m1:
 
     st.metric(
         "Accuracy",
@@ -153,7 +157,7 @@ with metric1:
     )
 
 
-with metric2:
+with m2:
 
     st.metric(
         "Precision",
@@ -161,7 +165,7 @@ with metric2:
     )
 
 
-with metric3:
+with m3:
 
     st.metric(
         "Recall",
@@ -169,7 +173,7 @@ with metric3:
     )
 
 
-with metric4:
+with m4:
 
     st.metric(
         "F1-Score",
@@ -177,17 +181,17 @@ with metric4:
     )
 
 
-st.caption("Model menggunakan 200 pohon, max depth 5, dan learning rate 0.1.")
+st.caption("XGBoost: 200 trees · max depth 5 · learning rate 0.1")
 
 
 st.divider()
 
 
 # =========================================================
-# MODULES
+# MODUL
 # =========================================================
 
-section_title("Modul aplikasi")
+section_title("Fitur aplikasi")
 
 
 module1, module2 = st.columns(
@@ -202,14 +206,14 @@ with module1:
         border=True,
     ):
 
-        st.caption("01 · PREDIKSI")
+        st.caption("PREDIKSI")
 
         st.markdown("### Prediksi individu")
 
         st.write("""
             Masukkan karakteristik satu pelanggan untuk melihat
             hasil klasifikasi, probabilitas churn, dan interpretasi
-            SHAP secara lokal.
+            SHAP secara lokal
             """)
 
 
@@ -219,33 +223,18 @@ with module2:
         border=True,
     ):
 
-        st.caption("02 · ANALISIS GLOBAL")
+        st.caption("ANALISIS GLOBAL")
 
         st.markdown("### Analisis data pelanggan")
 
         st.write("""
             Unggah data pelanggan untuk menghasilkan prediksi batch
-            dan menganalisis kontribusi fitur menggunakan SHAP.
+            dan menganalisis kontribusi fitur menggunakan SHAP
             """)
 
 
 st.divider()
 
-
-with st.container(
-    border=True,
-):
-
-    st.caption("Interpretasi")
-
-    st.write("""
-        Nilai SHAP digunakan untuk menjelaskan kontribusi fitur
-        terhadap output model. Nilai tersebut tidak digunakan
-        sebagai bukti hubungan sebab-akibat.
-        """)
-
-
-st.write("")
 
 st.caption(
     "Muhammad Iqbal · 220170149 · Teknik Informatika · Universitas Malikussaleh · 2026"

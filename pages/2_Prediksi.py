@@ -19,9 +19,8 @@ model, explainer = load_model()
 
 
 page_header(
-    "MODUL 01",
     "Prediksi Customer Churn",
-    "Masukkan karakteristik satu pelanggan untuk memperoleh klasifikasi dan penjelasan model.",
+    "Masukkan karakteristik satu pelanggan untuk memperoleh klasifikasi dan penjelasan model",
 )
 
 st.divider()
@@ -51,7 +50,7 @@ with st.form("prediction_form"):
                 min_value=0,
                 value=20,
                 step=1,
-                help=("Total lama berlangganan pelanggan " "dalam bulan."),
+                help=("Total lama berlangganan pelanggan " "dalam bulan"),
             )
 
         with col2:
@@ -63,7 +62,7 @@ with st.form("prediction_form"):
                     "Kode ordinal dataset. Nilai 1 menunjukkan "
                     "kelompok usia lebih muda dan 5 kelompok "
                     "usia lebih tua. Batas umur tiap kelompok "
-                    "tidak dijelaskan dalam dokumentasi UCI."
+                    "tidak dijelaskan dalam dokumentasi UCI"
                 ),
             )
 
@@ -74,7 +73,7 @@ with st.form("prediction_form"):
                 min_value=1,
                 value=30,
                 step=1,
-                help=("Usia pelanggan sesuai data."),
+                help=("Usia pelanggan sesuai data"),
             )
 
         col4, col5 = st.columns(
@@ -90,7 +89,7 @@ with st.form("prediction_form"):
                 format_func=lambda value: (
                     "1 · Pay as you go" if value == 1 else "2 · Contractual"
                 ),
-                help=("1 = Pay as you go, " "2 = Contractual."),
+                help=("1 = Pay as you go, " "2 = Contractual"),
             )
 
         with col5:
@@ -101,7 +100,7 @@ with st.form("prediction_form"):
                 format_func=lambda value: (
                     "1 · Aktif" if value == 1 else "2 · Nonaktif"
                 ),
-                help=("1 = aktif, 2 = nonaktif."),
+                help=("1 = aktif, 2 = nonaktif"),
             )
 
     st.write("")
@@ -128,7 +127,7 @@ with st.form("prediction_form"):
                 min_value=0,
                 value=2,
                 step=1,
-                help=("Jumlah panggilan yang mengalami kegagalan."),
+                help=("Jumlah panggilan yang mengalami kegagalan"),
             )
 
         with col2:
@@ -139,7 +138,7 @@ with st.form("prediction_form"):
                 format_func=lambda value: (
                     "0 · Tidak ada" if value == 0 else "1 · Ada"
                 ),
-                help=("0 = tidak ada keluhan, " "1 = terdapat keluhan."),
+                help=("0 = tidak ada keluhan, " "1 = terdapat keluhan "),
             )
 
         with col3:
@@ -149,7 +148,7 @@ with st.form("prediction_form"):
                 min_value=0,
                 value=15,
                 step=1,
-                help=("Jumlah nomor telepon berbeda " "yang dihubungi."),
+                help=("Jumlah nomor telepon berbeda " "yang dihubungi"),
             )
 
         col4, col5 = st.columns(
@@ -164,7 +163,7 @@ with st.form("prediction_form"):
                 min_value=0,
                 value=3000,
                 step=1,
-                help=("Total durasi penggunaan " "panggilan dalam detik."),
+                help=("Total durasi penggunaan " "panggilan dalam detik"),
             )
 
         with col5:
@@ -174,7 +173,7 @@ with st.form("prediction_form"):
                 min_value=0,
                 value=60,
                 step=1,
-                help=("Total jumlah panggilan."),
+                help=("Total jumlah panggilan"),
             )
 
         frequency_sms = st.number_input(
@@ -182,7 +181,7 @@ with st.form("prediction_form"):
             min_value=0,
             value=50,
             step=1,
-            help=("Total jumlah pesan SMS."),
+            help=("Total jumlah pesan SMS"),
         )
 
     st.write("")
@@ -212,7 +211,7 @@ with st.form("prediction_form"):
                 step=1,
                 help=(
                     "Atribut ordinal pada dataset yang "
-                    "merepresentasikan tingkat charge."
+                    "merepresentasikan tingkat charge"
                 ),
             )
 
@@ -227,7 +226,7 @@ with st.form("prediction_form"):
                 help=(
                     "Nilai pelanggan yang dihitung dalam dataset. "
                     "Dokumentasi UCI tidak mencantumkan rumus "
-                    "atau satuan perhitungannya."
+                    "atau satuan perhitungannya"
                 ),
             )
 
@@ -286,21 +285,21 @@ if submitted:
 
     section_title(
         "Hasil prediksi",
-        "Hasil berasal dari model XGBoost yang telah dilatih.",
+        "Hasil berasal dari model XGBoost yang telah dilatih",
     )
 
     if prediction == 1:
 
         st.error("Churn")
 
-        st.caption("Model mengklasifikasikan observasi ini " "sebagai pelanggan churn.")
+        st.caption("Model mengklasifikasikan observasi ini " "sebagai pelanggan churn")
 
     else:
 
         st.success("Tidak Churn")
 
         st.caption(
-            "Model mengklasifikasikan observasi ini " "sebagai pelanggan non-churn."
+            "Model mengklasifikasikan observasi ini " "sebagai pelanggan non-churn"
         )
 
     st.write("")
@@ -328,7 +327,7 @@ if submitted:
 
     st.caption(
         "Probabilitas merupakan keluaran klasifikasi "
-        "model untuk observasi yang dimasukkan."
+        "model untuk observasi yang dimasukkan"
     )
 
     st.divider()
@@ -339,7 +338,7 @@ if submitted:
 
     section_title(
         "Interpretasi lokal",
-        "Kontribusi fitur terhadap prediksi pelanggan yang dianalisis.",
+        "Kontribusi fitur terhadap prediksi pelanggan yang dianalisis",
     )
 
     with st.spinner("Menghitung interpretasi SHAP..."):
@@ -352,5 +351,5 @@ if submitted:
     st.caption(
         "Waterfall plot menjelaskan kontribusi fitur "
         "dari nilai dasar menuju output model. "
-        "Nilai SHAP tidak menunjukkan hubungan sebab-akibat."
+        "Nilai SHAP tidak menunjukkan hubungan sebab-akibat"
     )

@@ -29,7 +29,7 @@ def apply_style():
 
         .block-container {
             max-width: 1120px;
-            padding-top: 2.3rem;
+            padding-top: 2.2rem;
             padding-bottom: 4rem;
         }
 
@@ -53,20 +53,10 @@ def apply_style():
         }
 
 
-        .eyebrow {
-            color: var(--accent);
-            font-size: 0.70rem;
-            font-weight: 700;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            margin-bottom: 0.45rem;
-        }
-
-
         .lead {
-            max-width: 760px;
+            max-width: 790px;
             color: var(--muted);
-            font-size: 0.94rem;
+            font-size: 0.95rem;
             line-height: 1.7;
         }
 
@@ -79,12 +69,14 @@ def apply_style():
 
 
         /* Top navigation */
+
         [data-testid="stHeader"] {
             background: var(--bg);
         }
 
 
         /* Native bordered containers */
+
         [data-testid="stVerticalBlockBorderWrapper"] {
             background: var(--surface);
             border-color: var(--border) !important;
@@ -93,6 +85,7 @@ def apply_style():
 
 
         /* Inputs */
+
         div[data-baseweb="select"] > div {
             background: var(--surface);
             border-color: #303744;
@@ -117,15 +110,17 @@ def apply_style():
 
 
         /* Buttons */
+
         .stButton > button {
             border-radius: 7px;
-            min-height: 2.55rem;
+            min-height: 2.5rem;
             font-weight: 650;
             box-shadow: none;
         }
 
 
         /* File uploader */
+
         [data-testid="stFileUploader"] {
             background: var(--surface);
             border: 1px dashed #343B48;
@@ -134,6 +129,7 @@ def apply_style():
 
 
         /* Metrics */
+
         div[data-testid="stMetric"] {
             background: transparent;
             border: none;
@@ -152,6 +148,7 @@ def apply_style():
 
 
         /* Dataframe */
+
         [data-testid="stDataFrame"] {
             border: 1px solid var(--border);
             border-radius: 8px;
@@ -160,6 +157,7 @@ def apply_style():
 
 
         /* Divider */
+
         hr {
             border: none !important;
             border-top: 1px solid var(--border) !important;
@@ -167,7 +165,22 @@ def apply_style():
         }
 
 
-        /* Alert */
+        /* Links */
+
+        a {
+            color: #6EA8FE !important;
+            text-decoration: none !important;
+        }
+
+
+        a:hover {
+            color: #9CC2FF !important;
+            text-decoration: underline !important;
+        }
+
+
+        /* Alerts */
+
         [data-testid="stAlert"] {
             border-radius: 8px;
         }
@@ -179,15 +192,9 @@ def apply_style():
 
 
 def page_header(
-    eyebrow: str,
     title: str,
     description: str = "",
 ):
-    st.markdown(
-        f'<div class="eyebrow">{eyebrow}</div>',
-        unsafe_allow_html=True,
-    )
-
     st.title(title)
 
     if description:
