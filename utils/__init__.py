@@ -1,1 +1,1 @@
-# Utility package for the customer churn application.
+# Utility package untuk aplikasi Analisis Customer Churn.

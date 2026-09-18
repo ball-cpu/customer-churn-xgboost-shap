@@ -3,103 +3,18 @@ import matplotlib.pyplot as plt
 import shap
 import streamlit as st
 
-# =========================================================
-# THEME
-# =========================================================
+from utils.constants import FEATURE_LABELS
 
 BG = "#0E1117"
 SURFACE = "#151922"
 
 TEXT = "#E6E8EB"
-MUTED = "#9299A5"
 GRID = "#303744"
 
 ACCENT = "#5B8DEF"
 
 
-# =========================================================
-# DISPLAY NAME
-# Internal column names remain unchanged because the
-# trained XGBoost model expects those names.
-# These names are only used for charts and UI.
-# =========================================================
-
-FEATURE_LABELS = {
-    "Call  Failure": "Kegagalan Panggilan",
-    "Complains": "Keluhan",
-    "Subscription  Length": "Lama Berlangganan",
-    "Charge  Amount": "Besaran Tagihan",
-    "Seconds of Use": "Durasi Penggunaan",
-    "Frequency of use": "Frekuensi Penggunaan",
-    "Frequency of SMS": "Frekuensi SMS",
-    "Distinct Called Numbers": "Jumlah Nomor Tujuan Unik",
-    "Age Group": "Kelompok Usia",
-    "Tariff Plan": "Jenis Tarif",
-    "Status": "Status Pelanggan",
-    "Age": "Usia",
-    "Customer Value": "Nilai Pelanggan",
-}
-
-
-# =========================================================
-# HELPERS
-# =========================================================
-
-
-def _style_axis(ax):
-    """
-    Menyesuaikan elemen Matplotlib dengan tema dark.
-    """
-
-    ax.set_facecolor(SURFACE)
-
-    ax.tick_params(
-        axis="both",
-        colors=TEXT,
-        labelsize=10,
-    )
-
-    ax.xaxis.label.set_color(TEXT)
-    ax.yaxis.label.set_color(TEXT)
-
-    for spine in ax.spines.values():
-        spine.set_color(GRID)
-
-    ax.grid(
-        color=GRID,
-        linestyle=":",
-        linewidth=0.7,
-        alpha=0.40,
-    )
-
-    ax.set_axisbelow(True)
-
-
-def _style_all_text(fig):
-    """
-    Memaksa seluruh text yang dibuat Matplotlib/SHAP
-    menggunakan warna terang.
-    """
-
-    for ax in fig.axes:
-
-        for text in ax.texts:
-            text.set_color(TEXT)
-
-        for label in ax.get_xticklabels():
-            label.set_color(TEXT)
-
-        for label in ax.get_yticklabels():
-            label.set_color(TEXT)
-
-        ax.xaxis.label.set_color(TEXT)
-        ax.yaxis.label.set_color(TEXT)
-
-
-def _translate_feature_names(names):
-    """
-    Menerjemahkan nama fitur hanya untuk tampilan.
-    """
+def translate_features(names):
 
     return [
         FEATURE_LABELS.get(
@@ -110,27 +25,66 @@ def _translate_feature_names(names):
     ]
 
 
-# =========================================================
-# LOCAL SHAP
-# =========================================================
+def style_axis(
+    ax,
+):
+
+    ax.set_facecolor(SURFACE)
+
+    ax.tick_params(
+        axis="both",
+        colors=TEXT,
+        labelsize=9,
+    )
+
+    ax.xaxis.label.set_color(TEXT)
+
+    ax.yaxis.label.set_color(TEXT)
+
+    for spine in ax.spines.values():
+
+        spine.set_color(GRID)
+
+    ax.grid(
+        color=GRID,
+        linestyle=":",
+        linewidth=0.7,
+        alpha=0.35,
+    )
+
+    ax.set_axisbelow(True)
+
+
+def style_text(
+    fig,
+):
+
+    for ax in fig.axes:
+
+        for text in ax.texts:
+
+            text.set_color(TEXT)
+
+        for label in ax.get_xticklabels():
+
+            label.set_color(TEXT)
+
+        for label in ax.get_yticklabels():
+
+            label.set_color(TEXT)
 
 
 def plot_waterfall(
     explainer,
     data,
 ):
-    """
-    Menampilkan SHAP Waterfall untuk satu observasi.
-    """
 
     explanation = explainer(
         data,
         check_additivity=False,
     )[0]
 
-    # Terjemahkan nama fitur hanya pada objek
-    # visualisasi, bukan pada data model.
-    explanation.feature_names = _translate_feature_names(data.columns)
+    explanation.feature_names = translate_features(data.columns)
 
     fig = plt.figure(
         figsize=(10, 6.2),
@@ -143,13 +97,16 @@ def plot_waterfall(
         show=False,
     )
 
-    for ax in fig.axes:
-        _style_axis(ax)
+    fig.patch.set_facecolor(BG)
 
-    _style_all_text(fig)
+    for ax in fig.axes:
+
+        style_axis(ax)
+
+    style_text(fig)
 
     fig.subplots_adjust(
-        left=0.34,
+        left=0.35,
         right=0.97,
         top=0.92,
         bottom=0.11,
@@ -163,26 +120,17 @@ def plot_waterfall(
     plt.close(fig)
 
 
-# =========================================================
-# GLOBAL SHAP
-# =========================================================
-
-
 def plot_summary(
     explainer,
     data,
 ):
-    """
-    SHAP Beeswarm untuk melihat distribusi kontribusi
-    setiap fitur pada seluruh observasi.
-    """
 
     explanation = explainer(
         data,
         check_additivity=False,
     )
 
-    explanation.feature_names = _translate_feature_names(data.columns)
+    explanation.feature_names = translate_features(data.columns)
 
     fig = plt.figure(
         figsize=(10, 7),
@@ -195,24 +143,27 @@ def plot_summary(
         show=False,
     )
 
+    fig.patch.set_facecolor(BG)
+
     for ax in fig.axes:
-        _style_axis(ax)
 
-    _style_all_text(fig)
+        style_axis(ax)
 
-    # Colorbar
+    style_text(fig)
+
     if len(fig.axes) > 1:
 
-        colorbar_ax = fig.axes[-1]
+        colorbar = fig.axes[-1]
 
-        colorbar_ax.tick_params(
+        colorbar.tick_params(
             colors=TEXT,
             labelsize=9,
         )
 
-        colorbar_ax.yaxis.label.set_color(TEXT)
+        colorbar.yaxis.label.set_color(TEXT)
 
-        for label in colorbar_ax.get_yticklabels():
+        for label in colorbar.get_yticklabels():
+
             label.set_color(TEXT)
 
     fig.subplots_adjust(
@@ -230,19 +181,10 @@ def plot_summary(
     plt.close(fig)
 
 
-# =========================================================
-# MEAN ABSOLUTE SHAP
-# =========================================================
-
-
 def plot_global_importance(
     explainer,
     data,
 ):
-    """
-    Menampilkan ranking kontribusi fitur berdasarkan
-    Mean Absolute SHAP Value.
-    """
 
     explanation = explainer(
         data,
@@ -251,16 +193,15 @@ def plot_global_importance(
 
     values = np.asarray(explanation.values)
 
-    # Untuk beberapa versi/model SHAP,
-    # output dapat mempunyai dimensi tambahan.
     if values.ndim == 3:
+
         values = values[:, :, 0]
 
     mean_abs_shap = np.abs(values).mean(axis=0)
 
     original_names = list(data.columns)
 
-    display_names = _translate_feature_names(original_names)
+    display_names = translate_features(original_names)
 
     order = np.argsort(mean_abs_shap)
 
@@ -296,6 +237,7 @@ def plot_global_importance(
     )
 
     for spine in ax.spines.values():
+
         spine.set_color(GRID)
 
     ax.grid(

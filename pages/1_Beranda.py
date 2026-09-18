@@ -6,16 +6,17 @@ from style import (
     section_title,
 )
 
-st.set_page_config(
-    page_title="Analisis Customer Churn",
-    layout="wide",
+from utils.constants import (
+    DATASET_INFO,
+    MODEL_INFO,
+    MODEL_METRICS,
 )
 
 apply_style()
 
 
 page_header(
-    # "SKRIPSI · TEKNIK INFORMATIKA",
+    "SKRIPSI · TEKNIK INFORMATIKA",
     "Analisis Customer Churn",
     "Implementasi XGBoost dan SHAP untuk klasifikasi serta interpretasi prediksi customer churn.",
 )
@@ -24,35 +25,32 @@ st.divider()
 
 
 # =========================================================
-# INTRO
+# INTRODUCTION
 # =========================================================
 
-intro_left, intro_right = st.columns(
-    [1.5, 1],
+left, right = st.columns(
+    [1.45, 1],
     gap="large",
 )
 
 
-with intro_left:
+with left:
 
-    section_title(
-        "Tentang aplikasi",
-    )
+    section_title("Tentang penelitian")
 
     st.write("""
-        Aplikasi ini merupakan luaran implementasi penelitian
-        customer churn menggunakan model **Extreme Gradient Boosting
-        (XGBoost)** dan metode **SHapley Additive exPlanations (SHAP)**.
+        Penelitian ini menggunakan **Extreme Gradient Boosting (XGBoost)**
+        sebagai model klasifikasi untuk memprediksi customer churn.
         """)
 
     st.write("""
-        XGBoost digunakan untuk mengklasifikasikan pelanggan ke dalam
-        kelas churn atau non-churn, sedangkan SHAP digunakan untuk
-        menjelaskan kontribusi fitur terhadap hasil prediksi model.
+        Metode **SHapley Additive exPlanations (SHAP)** digunakan
+        untuk menjelaskan kontribusi fitur terhadap hasil prediksi
+        model pada tingkat global dan lokal.
         """)
 
 
-with intro_right:
+with right:
 
     with st.container(
         border=True,
@@ -61,55 +59,125 @@ with intro_right:
         st.markdown("**Informasi penelitian**")
 
         st.write("**Dataset**")
-        st.caption("Iranian Churn Dataset")
 
-        st.write("**Model**")
-        st.caption("Extreme Gradient Boosting (XGBoost)")
+        st.caption(DATASET_INFO["name"])
 
-        st.write("**Interpretasi**")
-        st.caption("SHapley Additive exPlanations (SHAP)")
+        st.write("**Sumber**")
+
+        st.caption("UCI Machine Learning Repository")
+
+        st.write("**DOI**")
+
+        st.code(
+            DATASET_INFO["doi"],
+            language=None,
+        )
+
+        st.link_button(
+            "Buka dataset UCI",
+            DATASET_INFO["url"],
+            width="content",
+        )
 
 
 st.divider()
 
 
 # =========================================================
-# DATASET
+# DATASET SUMMARY
 # =========================================================
 
-section_title(
-    "Dataset penelitian",
-)
+section_title("Data penelitian")
 
 
-dataset_1, dataset_2, dataset_3 = st.columns(
+data1, data2, data3 = st.columns(
     3,
     gap="large",
 )
 
 
-with dataset_1:
+with data1:
+
     st.metric(
-        "Observasi",
-        "3.150",
+        "Observasi awal",
+        f"{DATASET_INFO['instances_initial']:,}",
     )
-    st.caption("Jumlah baris pada dataset.")
+
+    st.caption("Jumlah observasi pada dataset UCI.")
 
 
-with dataset_2:
+with data2:
+
     st.metric(
-        "Fitur",
-        "13",
+        "Duplikat dihapus",
+        f"{DATASET_INFO['duplicates_removed']:,}",
     )
-    st.caption("Variabel input yang tersedia untuk model.")
+
+    st.caption("Hasil pemeriksaan kualitas data.")
 
 
-with dataset_3:
+with data3:
+
     st.metric(
-        "Target",
-        "Churn",
+        "Data pemodelan",
+        f"{DATASET_INFO['instances_modeling']:,}",
     )
-    st.caption("Klasifikasi biner.")
+
+    st.caption("Observasi setelah penghapusan duplikasi.")
+
+
+st.divider()
+
+
+# =========================================================
+# MODEL PERFORMANCE
+# =========================================================
+
+section_title(
+    "Performa model",
+    "Hasil evaluasi XGBoost pada data uji.",
+)
+
+
+metric1, metric2, metric3, metric4 = st.columns(
+    4,
+    gap="large",
+)
+
+
+with metric1:
+
+    st.metric(
+        "Accuracy",
+        f"{MODEL_METRICS['Accuracy']:.2f}%",
+    )
+
+
+with metric2:
+
+    st.metric(
+        "Precision",
+        f"{MODEL_METRICS['Precision']:.2f}%",
+    )
+
+
+with metric3:
+
+    st.metric(
+        "Recall",
+        f"{MODEL_METRICS['Recall']:.2f}%",
+    )
+
+
+with metric4:
+
+    st.metric(
+        "F1-Score",
+        f"{MODEL_METRICS['F1-Score']:.2f}%",
+    )
+
+
+st.caption("Model menggunakan 200 pohon, max depth 5, dan learning rate 0.1.")
 
 
 st.divider()
@@ -119,18 +187,16 @@ st.divider()
 # MODULES
 # =========================================================
 
-section_title(
-    "Modul analisis",
-)
+section_title("Modul aplikasi")
 
 
-module_1, module_2 = st.columns(
+module1, module2 = st.columns(
     2,
     gap="large",
 )
 
 
-with module_1:
+with module1:
 
     with st.container(
         border=True,
@@ -141,25 +207,25 @@ with module_1:
         st.markdown("### Prediksi individu")
 
         st.write("""
-            Memasukkan satu observasi pelanggan untuk melihat
-            klasifikasi, probabilitas churn, dan penjelasan
+            Masukkan karakteristik satu pelanggan untuk melihat
+            hasil klasifikasi, probabilitas churn, dan interpretasi
             SHAP secara lokal.
             """)
 
 
-with module_2:
+with module2:
 
     with st.container(
         border=True,
     ):
 
-        st.caption("02 · ANALISIS")
+        st.caption("02 · ANALISIS GLOBAL")
 
         st.markdown("### Analisis data pelanggan")
 
         st.write("""
-            Mengolah file CSV untuk memperoleh prediksi batch
-            dan melihat kontribusi fitur secara global.
+            Unggah data pelanggan untuk menghasilkan prediksi batch
+            dan menganalisis kontribusi fitur menggunakan SHAP.
             """)
 
 
@@ -181,4 +247,6 @@ with st.container(
 
 st.write("")
 
-st.caption("Muhammad Iqbal · 220170149 · Universitas Malikussaleh · 2026")
+st.caption(
+    "Muhammad Iqbal · 220170149 · Teknik Informatika · Universitas Malikussaleh · 2026"
+)

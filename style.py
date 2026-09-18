@@ -6,10 +6,6 @@ def apply_style():
         """
         <style>
 
-        /* =========================================================
-           COLOR SYSTEM
-        ========================================================= */
-
         :root {
             --bg: #0E1117;
             --surface: #151922;
@@ -20,32 +16,23 @@ def apply_style():
             --muted: #9299A5;
 
             --accent: #5B8DEF;
-            --accent-soft: #18243A;
-
             --success: #3FB477;
             --danger: #E76B6B;
         }
 
-
-        /* =========================================================
-           APP
-        ========================================================= */
 
         .stApp {
             background: var(--bg);
             color: var(--text);
         }
 
+
         .block-container {
             max-width: 1120px;
-            padding-top: 2.5rem;
+            padding-top: 2.3rem;
             padding-bottom: 4rem;
         }
 
-
-        /* =========================================================
-           TYPOGRAPHY
-        ========================================================= */
 
         h1,
         h2,
@@ -54,14 +41,17 @@ def apply_style():
             letter-spacing: -0.025em;
         }
 
+
         h1 {
             font-weight: 720 !important;
         }
+
 
         h2,
         h3 {
             font-weight: 650 !important;
         }
+
 
         .eyebrow {
             color: var(--accent);
@@ -72,12 +62,14 @@ def apply_style():
             margin-bottom: 0.45rem;
         }
 
+
         .lead {
             max-width: 760px;
             color: var(--muted);
             font-size: 0.94rem;
             line-height: 1.7;
         }
+
 
         .muted {
             color: var(--muted);
@@ -86,46 +78,13 @@ def apply_style():
         }
 
 
-        /* =========================================================
-           SIDEBAR
-        ========================================================= */
-
-        section[data-testid="stSidebar"] {
-            background: #0B0E13;
-            border-right: 1px solid var(--border);
-        }
-
-        section[data-testid="stSidebar"] > div {
-            padding-top: 1.5rem;
-        }
-
-        section[data-testid="stSidebar"]
-        [data-testid="stSidebarNavLink"] {
-            border-radius: 7px;
-            margin: 0.12rem 0.4rem;
-        }
-
-        section[data-testid="stSidebar"]
-        [data-testid="stSidebarNavLink"]:hover {
-            background: #151A23;
-        }
-
-        section[data-testid="stSidebar"]
-        [data-testid="stSidebarNavLink"][aria-current="page"] {
-            background: #171D28;
-        }
-
-        section[data-testid="stSidebar"]
-        [data-testid="stSidebarNavLink"][aria-current="page"] span {
-            color: #FFFFFF;
-            font-weight: 650;
+        /* Top navigation */
+        [data-testid="stHeader"] {
+            background: var(--bg);
         }
 
 
-        /* =========================================================
-           NATIVE CONTAINERS
-        ========================================================= */
-
+        /* Native bordered containers */
         [data-testid="stVerticalBlockBorderWrapper"] {
             background: var(--surface);
             border-color: var(--border) !important;
@@ -133,15 +92,13 @@ def apply_style():
         }
 
 
-        /* =========================================================
-           INPUTS
-        ========================================================= */
-
+        /* Inputs */
         div[data-baseweb="select"] > div {
             background: var(--surface);
             border-color: #303744;
             border-radius: 7px;
         }
+
 
         input,
         textarea {
@@ -151,6 +108,7 @@ def apply_style():
             border-radius: 7px !important;
         }
 
+
         input:focus,
         textarea:focus {
             border-color: var(--accent) !important;
@@ -158,10 +116,7 @@ def apply_style():
         }
 
 
-        /* =========================================================
-           BUTTONS
-        ========================================================= */
-
+        /* Buttons */
         .stButton > button {
             border-radius: 7px;
             min-height: 2.55rem;
@@ -170,10 +125,7 @@ def apply_style():
         }
 
 
-        /* =========================================================
-           FILE UPLOADER
-        ========================================================= */
-
+        /* File uploader */
         [data-testid="stFileUploader"] {
             background: var(--surface);
             border: 1px dashed #343B48;
@@ -181,29 +133,25 @@ def apply_style():
         }
 
 
-        /* =========================================================
-           METRIC
-        ========================================================= */
-
+        /* Metrics */
         div[data-testid="stMetric"] {
             background: transparent;
             border: none;
             padding: 0.15rem 0;
         }
 
+
         div[data-testid="stMetricLabel"] {
             color: var(--muted);
         }
+
 
         div[data-testid="stMetricValue"] {
             color: var(--text);
         }
 
 
-        /* =========================================================
-           DATAFRAME
-        ========================================================= */
-
+        /* Dataframe */
         [data-testid="stDataFrame"] {
             border: 1px solid var(--border);
             border-radius: 8px;
@@ -211,10 +159,7 @@ def apply_style():
         }
 
 
-        /* =========================================================
-           DIVIDER
-        ========================================================= */
-
+        /* Divider */
         hr {
             border: none !important;
             border-top: 1px solid var(--border) !important;
@@ -222,21 +167,9 @@ def apply_style():
         }
 
 
-        /* =========================================================
-           ALERT
-        ========================================================= */
-
+        /* Alert */
         [data-testid="stAlert"] {
             border-radius: 8px;
-        }
-
-
-        /* =========================================================
-           CAPTION
-        ========================================================= */
-
-        .stCaption {
-            color: var(--muted) !important;
         }
 
         </style>
