@@ -57,7 +57,7 @@ if uploaded_file is None:
         st.markdown("### Format data")
 
         st.write("""
-            File CSV harus memiliki 13 fitur yang digunakan model.
+            File CSV harus memiliki 12 fitur yang digunakan model.
             Kolom **Churn** tidak diperlukan untuk menghasilkan prediksi
             """)
 

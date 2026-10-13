@@ -38,8 +38,11 @@ with st.form("prediction_form"):
         border=True,
     ):
 
-        col1, col2, col3 = st.columns(
-            3,
+        (
+            col1,
+            col2,
+        ) = st.columns(
+            2,
             gap="medium",
         )
 
@@ -53,20 +56,20 @@ with st.form("prediction_form"):
                 help=("Total lama berlangganan pelanggan " "dalam bulan"),
             )
 
+        # with col2:
+
+        #     age_group = st.selectbox(
+        #         "Kelompok Usia",
+        #         [1, 2, 3, 4, 5],
+        #         help=(
+        #             "Kode ordinal dataset. Nilai 1 menunjukkan "
+        #             "kelompok usia lebih muda dan 5 kelompok "
+        #             "usia lebih tua. Batas umur tiap kelompok "
+        #             "tidak dijelaskan dalam dokumentasi UCI"
+        #         ),
+        #     )
+
         with col2:
-
-            age_group = st.selectbox(
-                "Kelompok Usia",
-                [1, 2, 3, 4, 5],
-                help=(
-                    "Kode ordinal dataset. Nilai 1 menunjukkan "
-                    "kelompok usia lebih muda dan 5 kelompok "
-                    "usia lebih tua. Batas umur tiap kelompok "
-                    "tidak dijelaskan dalam dokumentasi UCI"
-                ),
-            )
-
-        with col3:
 
             age = st.number_input(
                 "Usia",
@@ -256,7 +259,7 @@ if submitted:
                 frequency_use,
                 frequency_sms,
                 distinct_called,
-                age_group,
+                # age_group,
                 tariff_plan,
                 status,
                 age,

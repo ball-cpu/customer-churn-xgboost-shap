@@ -7,7 +7,7 @@ FEATURES = [
     "Frequency of use",
     "Frequency of SMS",
     "Distinct Called Numbers",
-    "Age Group",
+    # "Age Group",
     "Tariff Plan",
     "Status",
     "Age",
@@ -24,7 +24,7 @@ FEATURE_LABELS = {
     "Frequency of use": "Frekuensi Penggunaan",
     "Frequency of SMS": "Frekuensi SMS",
     "Distinct Called Numbers": "Jumlah Nomor Tujuan Unik",
-    "Age Group": "Kelompok Usia",
+    # "Age Group": "Kelompok Usia",
     "Tariff Plan": "Jenis Tarif",
     "Status": "Status Pelanggan",
     "Age": "Usia",
@@ -33,10 +33,10 @@ FEATURE_LABELS = {
 
 
 MODEL_METRICS = {
-    "Accuracy": 95.44,
-    "Precision": 81.82,
-    "Recall": 91.01,
-    "F1-Score": 86.17,
+    "Accuracy": 94.91,
+    "Precision": 78.30,
+    "Recall": 93.26,
+    "F1-Score": 85.13,
 }
 
 
@@ -45,7 +45,7 @@ DATASET_INFO = {
     "instances_initial": 3150,
     "duplicates_removed": 300,
     "instances_modeling": 2850,
-    "features": 13,
+    "features": 12,
     "doi": "10.24432/C5JW3Z",
     "url": "https://archive.ics.uci.edu/dataset/563/iranian+churn+dataset",
     "doi_url": "https://doi.org/10.24432/C5JW3Z",
