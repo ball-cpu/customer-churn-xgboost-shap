@@ -1,150 +1,358 @@
-import streamlit as st
-import pickle
-import numpy as np
 import pandas as pd
-import shap
-import matplotlib.pyplot as plt
+import streamlit as st
 
-# import style
-import sys
+from style import (
+    apply_style,
+    page_header,
+    section_title,
+)
 
-st.set_page_config(page_title="Prediksi Churn", page_icon="🔍", layout="wide")
-sys.path.append(".")
-from style import apply_style
+from utils.constants import FEATURES
+from utils.loader import load_model
+from utils.predictor import predict_single
+from utils.shap_utils import plot_waterfall
 
 apply_style()
 
 
-# Load model
-@st.cache_resource
-def load_model():
-    from xgboost import XGBClassifier
-    import shap
-
-    # Load model dari format native
-    model = XGBClassifier()
-    model.load_model("model/model.json")
-
-    # Buat explainer baru dari model yang diload
-    explainer = shap.TreeExplainer(model)
-
-    return model, explainer
-
-
 model, explainer = load_model()
 
-st.title("🔍 Prediksi Churn Pelanggan")
-st.markdown("Masukkan data pelanggan untuk memprediksi kemungkinan churn.")
-st.divider()
 
-# Form input
-col1, col2, col3 = st.columns(3)
-
-with col1:
-    st.subheader("📋 Informasi Akun")
-    account_length = st.number_input(
-        "Account Length (hari)", min_value=1, max_value=300, value=100
-    )
-    international_plan = st.selectbox("International Plan", ["Tidak", "Ya"])
-    voice_mail_plan = st.selectbox("Voice Mail Plan", ["Tidak", "Ya"])
-    number_vmail_messages = st.number_input(
-        "Jumlah Pesan Voicemail", min_value=0, max_value=50, value=0
-    )
-    customer_service_calls = st.number_input(
-        "Panggilan ke CS", min_value=0, max_value=10, value=1
-    )
-
-with col2:
-    st.subheader("☀️ Penggunaan Siang & Sore")
-    total_day_minutes = st.number_input(
-        "Total Menit Siang", min_value=0.0, max_value=400.0, value=180.0
-    )
-    total_day_calls = st.number_input(
-        "Total Panggilan Siang", min_value=0, max_value=200, value=100
-    )
-    total_eve_minutes = st.number_input(
-        "Total Menit Sore", min_value=0.0, max_value=400.0, value=200.0
-    )
-    total_eve_calls = st.number_input(
-        "Total Panggilan Sore", min_value=0, max_value=200, value=100
-    )
-
-with col3:
-    st.subheader("🌙 Penggunaan Malam & Internasional")
-    total_night_minutes = st.number_input(
-        "Total Menit Malam", min_value=0.0, max_value=400.0, value=200.0
-    )
-    total_night_calls = st.number_input(
-        "Total Panggilan Malam", min_value=0, max_value=200, value=100
-    )
-    total_intl_minutes = st.number_input(
-        "Total Menit Internasional", min_value=0.0, max_value=20.0, value=10.0
-    )
-    total_intl_calls = st.number_input(
-        "Total Panggilan Internasional", min_value=0, max_value=20, value=4
-    )
+page_header(
+    "Prediksi Customer Churn",
+    "Masukkan karakteristik satu pelanggan untuk memperoleh klasifikasi dan penjelasan model",
+)
 
 st.divider()
 
-# Prediksi
-if st.button("🔮 Prediksi Sekarang", type="primary", width="stretch"):
 
-    # Susun input
-    input_data = pd.DataFrame(
-        [
-            {
-                "Account length": account_length,
-                "International plan": 1 if international_plan == "Ya" else 0,
-                "Voice mail plan": 1 if voice_mail_plan == "Ya" else 0,
-                "Number vmail messages": number_vmail_messages,
-                "Total day minutes": total_day_minutes,
-                "Total day calls": total_day_calls,
-                "Total eve minutes": total_eve_minutes,
-                "Total eve calls": total_eve_calls,
-                "Total night minutes": total_night_minutes,
-                "Total night calls": total_night_calls,
-                "Total intl minutes": total_intl_minutes,
-                "Total intl calls": total_intl_calls,
-                "Customer service calls": customer_service_calls,
-            }
-        ]
-    )
+with st.form("prediction_form"):
 
-    prediction = model.predict(input_data)[0]
-    probability = model.predict_proba(input_data)[0]
+    # =====================================================
+    # INFORMASI PELANGGAN
+    # =====================================================
 
-    # Hasil prediksi
-    col_hasil1, col_hasil2 = st.columns(2)
+    section_title("Informasi pelanggan")
 
-    with col_hasil1:
-        if prediction == 1:
-            st.error("⚠️ **CHURN** — Pelanggan ini berisiko berhenti berlangganan")
-        else:
-            st.success(
-                "✅ **TIDAK CHURN** — Pelanggan ini kemungkinan akan tetap berlangganan"
+    with st.container(
+        border=True,
+    ):
+
+        (
+            col1,
+            col2,
+        ) = st.columns(
+            2,
+            gap="medium",
+        )
+
+        with col1:
+
+            subscription_length = st.number_input(
+                "Lama Berlangganan",
+                min_value=0,
+                value=20,
+                step=1,
+                help=("Total lama berlangganan pelanggan " "dalam bulan"),
             )
 
-    with col_hasil2:
-        st.metric("Probabilitas Churn", f"{probability[1]*100:.1f}%")
-        st.metric("Probabilitas Tidak Churn", f"{probability[0]*100:.1f}%")
+        # with col2:
 
-    # SHAP Waterfall
-    st.divider()
-    st.subheader("📊 Penjelasan Prediksi (SHAP)")
-    st.caption("Faktor-faktor yang mempengaruhi prediksi untuk pelanggan ini")
+        #     age_group = st.selectbox(
+        #         "Kelompok Usia",
+        #         [1, 2, 3, 4, 5],
+        #         help=(
+        #             "Kode ordinal dataset. Nilai 1 menunjukkan "
+        #             "kelompok usia lebih muda dan 5 kelompok "
+        #             "usia lebih tua. Batas umur tiap kelompok "
+        #             "tidak dijelaskan dalam dokumentasi UCI"
+        #         ),
+        #     )
 
-    shap_values = explainer.shap_values(input_data)
+        with col2:
 
-    fig, ax = plt.subplots()
-    shap.plots.waterfall(
-        shap.Explanation(
-            values=shap_values[0],
-            base_values=explainer.expected_value,
-            data=input_data.iloc[0],
-            feature_names=input_data.columns.tolist(),
-        ),
-        show=False,
+            age = st.number_input(
+                "Usia",
+                min_value=1,
+                value=30,
+                step=1,
+                help=("Usia pelanggan sesuai data"),
+            )
+
+        col4, col5 = st.columns(
+            2,
+            gap="medium",
+        )
+
+        with col4:
+
+            tariff_plan = st.selectbox(
+                "Jenis Tarif",
+                [1, 2],
+                format_func=lambda value: (
+                    "1 · Pay as you go" if value == 1 else "2 · Contractual"
+                ),
+                help=("1 = Pay as you go, " "2 = Contractual"),
+            )
+
+        with col5:
+
+            status = st.selectbox(
+                "Status Pelanggan",
+                [1, 2],
+                format_func=lambda value: (
+                    "1 · Aktif" if value == 1 else "2 · Nonaktif"
+                ),
+                help=("1 = aktif, 2 = nonaktif"),
+            )
+
+    st.write("")
+
+    # =====================================================
+    # AKTIVITAS
+    # =====================================================
+
+    section_title("Aktivitas penggunaan")
+
+    with st.container(
+        border=True,
+    ):
+
+        col1, col2, col3 = st.columns(
+            3,
+            gap="medium",
+        )
+
+        with col1:
+
+            call_failure = st.number_input(
+                "Jumlah Panggilan Gagal",
+                min_value=0,
+                value=2,
+                step=1,
+                help=("Jumlah panggilan yang mengalami kegagalan"),
+            )
+
+        with col2:
+
+            complains = st.selectbox(
+                "Keluhan",
+                [0, 1],
+                format_func=lambda value: (
+                    "0 · Tidak ada" if value == 0 else "1 · Ada"
+                ),
+                help=("0 = tidak ada keluhan, " "1 = terdapat keluhan "),
+            )
+
+        with col3:
+
+            distinct_called = st.number_input(
+                "Jumlah Nomor Tujuan Unik",
+                min_value=0,
+                value=15,
+                step=1,
+                help=("Jumlah nomor telepon berbeda " "yang dihubungi"),
+            )
+
+        col4, col5 = st.columns(
+            2,
+            gap="medium",
+        )
+
+        with col4:
+
+            seconds_of_use = st.number_input(
+                "Durasi Penggunaan",
+                min_value=0,
+                value=3000,
+                step=1,
+                help=("Total durasi penggunaan " "panggilan dalam detik"),
+            )
+
+        with col5:
+
+            frequency_use = st.number_input(
+                "Frekuensi Penggunaan",
+                min_value=0,
+                value=60,
+                step=1,
+                help=("Total jumlah panggilan"),
+            )
+
+        frequency_sms = st.number_input(
+            "Frekuensi SMS",
+            min_value=0,
+            value=50,
+            step=1,
+            help=("Total jumlah pesan SMS"),
+        )
+
+    st.write("")
+
+    # =====================================================
+    # CUSTOMER VALUE
+    # =====================================================
+
+    section_title("Nilai pelanggan")
+
+    with st.container(
+        border=True,
+    ):
+
+        col1, col2 = st.columns(
+            2,
+            gap="medium",
+        )
+
+        with col1:
+
+            charge_amount = st.number_input(
+                "Charge Amount",
+                min_value=0,
+                max_value=10,
+                value=0,
+                step=1,
+                help=(
+                    "Atribut ordinal pada dataset yang "
+                    "merepresentasikan tingkat charge"
+                ),
+            )
+
+        with col2:
+
+            customer_value = st.number_input(
+                "Customer Value",
+                min_value=0.0,
+                value=200.00,
+                step=0.01,
+                format="%.2f",
+                help=(
+                    "Nilai pelanggan yang dihitung dalam dataset. "
+                    "Dokumentasi UCI tidak mencantumkan rumus "
+                    "atau satuan perhitungannya"
+                ),
+            )
+
+    st.write("")
+
+    submitted = st.form_submit_button(
+        "Jalankan prediksi",
+        type="primary",
+        width="content",
     )
-    plt.tight_layout()
-    st.pyplot(fig)
-    plt.close()
+
+
+# =========================================================
+# PREDICTION
+# =========================================================
+
+if submitted:
+
+    input_data = pd.DataFrame(
+        [
+            [
+                call_failure,
+                complains,
+                subscription_length,
+                charge_amount,
+                seconds_of_use,
+                frequency_use,
+                frequency_sms,
+                distinct_called,
+                # age_group,
+                tariff_plan,
+                status,
+                age,
+                customer_value,
+            ]
+        ],
+        columns=FEATURES,
+    )
+
+    with st.spinner("Menjalankan model..."):
+
+        prediction, probability = predict_single(
+            model,
+            input_data,
+        )
+
+    churn_probability = float(probability[1])
+
+    non_churn_probability = float(probability[0])
+
+    st.divider()
+
+    # =====================================================
+    # RESULT
+    # =====================================================
+
+    section_title(
+        "Hasil prediksi",
+        "Hasil berasal dari model XGBoost yang telah dilatih",
+    )
+
+    if prediction == 1:
+
+        st.error("Churn")
+
+        st.caption("Model mengklasifikasikan observasi ini " "sebagai pelanggan churn")
+
+    else:
+
+        st.success("Tidak Churn")
+
+        st.caption(
+            "Model mengklasifikasikan observasi ini " "sebagai pelanggan non-churn"
+        )
+
+    st.write("")
+
+    st.markdown("**Probabilitas model**")
+
+    probability_1, probability_2 = st.columns(
+        2,
+        gap="large",
+    )
+
+    with probability_1:
+
+        st.metric(
+            "Churn",
+            f"{churn_probability * 100:.2f}%",
+        )
+
+    with probability_2:
+
+        st.metric(
+            "Tidak Churn",
+            f"{non_churn_probability * 100:.2f}%",
+        )
+
+    st.caption(
+        "Probabilitas merupakan keluaran klasifikasi "
+        "model untuk observasi yang dimasukkan"
+    )
+
+    st.divider()
+
+    # =====================================================
+    # SHAP LOCAL
+    # =====================================================
+
+    section_title(
+        "Interpretasi lokal",
+        "Kontribusi fitur terhadap prediksi pelanggan yang dianalisis",
+    )
+
+    with st.spinner("Menghitung interpretasi SHAP..."):
+
+        plot_waterfall(
+            explainer,
+            input_data,
+        )
+
+    st.caption(
+        "Waterfall plot menjelaskan kontribusi fitur "
+        "dari nilai dasar menuju output model. "
+        "Nilai SHAP tidak menunjukkan hubungan sebab-akibat"
+    )

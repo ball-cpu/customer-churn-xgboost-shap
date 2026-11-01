@@ -4,164 +4,214 @@ import streamlit as st
 def apply_style():
     st.markdown(
         """
-    <style>
-    /* ==================== */
-    /* NEOBRUTALISM GLOBAL  */
-    /* ==================== */
+        <style>
 
-    /* Import font tebal */
-    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap');
+        :root {
+            --bg: #0E1117;
+            --surface: #151922;
+            --surface-2: #1B202A;
+            --border: #282E39;
 
-    /* Seluruh app */
-    html, body, [class*="css"] {
-        font-family: 'Space Grotesk', sans-serif;
-    }
+            --text: #E6E8EB;
+            --muted: #9299A5;
 
-    /* Sembunyikan header default Streamlit */
-    #MainMenu {visibility: hidden;}
-    footer {visibility: hidden;}
-    header {visibility: hidden;}
+            --accent: #5B8DEF;
+            --success: #3FB477;
+            --danger: #E76B6B;
+        }
 
-    /* Sidebar */
-    [data-testid="stSidebar"] {
-        background-color: #FFFDF5;
-        border-right: 3px solid #0A0A0A;
-    }
 
-    /* Sidebar navigation items */
-    [data-testid="stSidebarNav"] a {
-        font-weight: 700;
-        font-size: 0.95rem;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
-        color: #0A0A0A !important;
-        padding: 8px 12px;
-        border: 2px solid transparent;
-        border-radius: 0px;
-        transition: all 0.1s;
-    }
+        .stApp {
+            background: var(--bg);
+            color: var(--text);
+        }
 
-    [data-testid="stSidebarNav"] a:hover {
-        background-color: #F5C518;
-        border: 2px solid #0A0A0A;
-        box-shadow: 3px 3px 0px #0A0A0A;
-    }
 
-    /* Metric cards */
-    [data-testid="stMetric"] {
-        background-color: #FFFDF5;
-        border: 3px solid #0A0A0A;
-        box-shadow: 5px 5px 0px #0A0A0A;
-        padding: 16px;
-        border-radius: 0px;
-    }
+        .block-container {
+            max-width: 1120px;
+            padding-top: 2.2rem;
+            padding-bottom: 4rem;
+        }
 
-    /* Tombol primary */
-    .stButton > button {
-        background-color: #F5C518 !important;
-        color: #0A0A0A !important;
-        border: 3px solid #0A0A0A !important;
-        box-shadow: 4px 4px 0px #0A0A0A !important;
-        border-radius: 0px !important;
-        font-weight: 700 !important;
-        font-size: 1rem !important;
-        text-transform: uppercase !important;
-        letter-spacing: 0.05em !important;
-        transition: all 0.1s !important;
-        padding: 0.5rem 1.5rem !important;
-    }
 
-    .stButton > button:hover {
-        box-shadow: 2px 2px 0px #0A0A0A !important;
-        transform: translate(2px, 2px) !important;
-    }
+        h1,
+        h2,
+        h3,
+        h4 {
+            letter-spacing: -0.025em;
+        }
 
-    .stButton > button:active {
-        box-shadow: 0px 0px 0px #0A0A0A !important;
-        transform: translate(4px, 4px) !important;
-    }
 
-    /* Input fields */
-    [data-testid="stNumberInput"] input,
-    [data-testid="stTextInput"] input,
-    .stSelectbox select {
-        border: 2.5px solid #0A0A0A !important;
-        border-radius: 0px !important;
-        background-color: #FFFDF5 !important;
-        font-weight: 600 !important;
-    }
+        h1 {
+            font-weight: 720 !important;
+        }
 
-    /* Selectbox */
-    [data-testid="stSelectbox"] > div > div {
-        border: 2.5px solid #0A0A0A !important;
-        border-radius: 0px !important;
-        background-color: #FFFDF5 !important;
-    }
 
-    /* Info box */
-    [data-testid="stInfo"] {
-        border: 3px solid #0A0A0A;
-        border-radius: 0px;
-        box-shadow: 4px 4px 0px #0A0A0A;
-        background-color: #E8F4FD;
-    }
+        h2,
+        h3 {
+            font-weight: 650 !important;
+        }
 
-    /* Success box */
-    [data-testid="stSuccess"] {
-        border: 3px solid #0A0A0A;
-        border-radius: 0px;
-        box-shadow: 4px 4px 0px #0A0A0A;
-        background-color: #D4EDDA;
-    }
 
-    /* Error box */
-    [data-testid="stError"] {
-        border: 3px solid #0A0A0A;
-        border-radius: 0px;
-        box-shadow: 4px 4px 0px #0A0A0A;
-        background-color: #F8D7DA;
-    }
+        .lead {
+            max-width: 790px;
+            color: var(--muted);
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
 
-    /* Warning box */
-    [data-testid="stWarning"] {
-        border: 3px solid #0A0A0A;
-        border-radius: 0px;
-        box-shadow: 4px 4px 0px #0A0A0A;
-        background-color: #FFF3CD;
-    }
 
-    /* Divider */
-    hr {
-        border: 2px solid #0A0A0A !important;
-    }
+        .muted {
+            color: var(--muted);
+            font-size: 0.84rem;
+            line-height: 1.6;
+        }
 
-    /* Dataframe */
-    [data-testid="stDataFrame"] {
-        border: 3px solid #0A0A0A;
-        box-shadow: 5px 5px 0px #0A0A0A;
-    }
 
-    /* Expander */
-    [data-testid="stExpander"] {
-        border: 2.5px solid #0A0A0A !important;
-        border-radius: 0px !important;
-        box-shadow: 4px 4px 0px #0A0A0A !important;
-    }
+        /* Top navigation */
 
-    /* File uploader */
-    [data-testid="stFileUploader"] {
-        border: 3px dashed #0A0A0A !important;
-        border-radius: 0px !important;
-        background-color: #F0EDE0 !important;
-        padding: 1rem !important;
-    }
+        [data-testid="stHeader"] {
+            background: var(--bg);
+        }
 
-    /* Spinner */
-    [data-testid="stSpinner"] {
-        color: #F5C518 !important;
-    }
 
-    </style>
-    """,
+        /* Native bordered containers */
+
+        [data-testid="stVerticalBlockBorderWrapper"] {
+            background: var(--surface);
+            border-color: var(--border) !important;
+            border-radius: 9px !important;
+        }
+
+
+        /* Inputs */
+
+        div[data-baseweb="select"] > div {
+            background: var(--surface);
+            border-color: #303744;
+            border-radius: 7px;
+        }
+
+
+        input,
+        textarea {
+            background: var(--surface) !important;
+            color: var(--text) !important;
+            border-color: #303744 !important;
+            border-radius: 7px !important;
+        }
+
+
+        input:focus,
+        textarea:focus {
+            border-color: var(--accent) !important;
+            box-shadow: 0 0 0 1px var(--accent) !important;
+        }
+
+
+        /* Buttons */
+
+        .stButton > button {
+            border-radius: 7px;
+            min-height: 2.5rem;
+            font-weight: 650;
+            box-shadow: none;
+        }
+
+
+        /* File uploader */
+
+        [data-testid="stFileUploader"] {
+            background: var(--surface);
+            border: 1px dashed #343B48;
+            border-radius: 9px;
+        }
+
+
+        /* Metrics */
+
+        div[data-testid="stMetric"] {
+            background: transparent;
+            border: none;
+            padding: 0.15rem 0;
+        }
+
+
+        div[data-testid="stMetricLabel"] {
+            color: var(--muted);
+        }
+
+
+        div[data-testid="stMetricValue"] {
+            color: var(--text);
+        }
+
+
+        /* Dataframe */
+
+        [data-testid="stDataFrame"] {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+
+        /* Divider */
+
+        hr {
+            border: none !important;
+            border-top: 1px solid var(--border) !important;
+            margin: 1.5rem 0 !important;
+        }
+
+
+        /* Links */
+
+        a {
+            color: #6EA8FE !important;
+            text-decoration: none !important;
+        }
+
+
+        a:hover {
+            color: #9CC2FF !important;
+            text-decoration: underline !important;
+        }
+
+
+        /* Alerts */
+
+        [data-testid="stAlert"] {
+            border-radius: 8px;
+        }
+
+        </style>
+        """,
         unsafe_allow_html=True,
     )
+
+
+def page_header(
+    title: str,
+    description: str = "",
+):
+    st.title(title)
+
+    if description:
+        st.markdown(
+            f'<div class="lead">{description}</div>',
+            unsafe_allow_html=True,
+        )
+
+
+def section_title(
+    title: str,
+    description: str = "",
+):
+    st.subheader(title)
+
+    if description:
+        st.markdown(
+            f'<div class="muted">{description}</div>',
+            unsafe_allow_html=True,
+        )
