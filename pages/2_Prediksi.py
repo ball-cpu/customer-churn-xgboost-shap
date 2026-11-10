@@ -12,8 +12,17 @@ from utils.loader import load_model
 from utils.predictor import predict_single
 from utils.shap_utils import plot_waterfall
 
-apply_style()
+from utils.recommendation import (
+    DISCLAIMER,
+    get_shap_matrix,
+    local_recommendations,
+)
 
+# =========================================================
+# INITIALIZATION
+# =========================================================
+
+apply_style()
 
 model, explainer = load_model()
 
@@ -26,22 +35,21 @@ page_header(
 st.divider()
 
 
+# =========================================================
+# INPUT FORM
+# =========================================================
+
 with st.form("prediction_form"):
 
-    # =====================================================
+    # -----------------------------------------------------
     # INFORMASI PELANGGAN
-    # =====================================================
+    # -----------------------------------------------------
 
     section_title("Informasi pelanggan")
 
-    with st.container(
-        border=True,
-    ):
+    with st.container(border=True):
 
-        (
-            col1,
-            col2,
-        ) = st.columns(
+        col1, col2 = st.columns(
             2,
             gap="medium",
         )
@@ -56,19 +64,6 @@ with st.form("prediction_form"):
                 help=("Total lama berlangganan pelanggan " "dalam bulan"),
             )
 
-        # with col2:
-
-        #     age_group = st.selectbox(
-        #         "Kelompok Usia",
-        #         [1, 2, 3, 4, 5],
-        #         help=(
-        #             "Kode ordinal dataset. Nilai 1 menunjukkan "
-        #             "kelompok usia lebih muda dan 5 kelompok "
-        #             "usia lebih tua. Batas umur tiap kelompok "
-        #             "tidak dijelaskan dalam dokumentasi UCI"
-        #         ),
-        #     )
-
         with col2:
 
             age = st.number_input(
@@ -76,15 +71,15 @@ with st.form("prediction_form"):
                 min_value=1,
                 value=30,
                 step=1,
-                help=("Usia pelanggan sesuai data"),
+                help="Usia pelanggan sesuai data",
             )
 
-        col4, col5 = st.columns(
+        col3, col4 = st.columns(
             2,
             gap="medium",
         )
 
-        with col4:
+        with col3:
 
             tariff_plan = st.selectbox(
                 "Jenis Tarif",
@@ -92,10 +87,10 @@ with st.form("prediction_form"):
                 format_func=lambda value: (
                     "1 · Pay as you go" if value == 1 else "2 · Contractual"
                 ),
-                help=("1 = Pay as you go, " "2 = Contractual"),
+                help="1 = Pay as you go, 2 = Contractual",
             )
 
-        with col5:
+        with col4:
 
             status = st.selectbox(
                 "Status Pelanggan",
@@ -103,20 +98,18 @@ with st.form("prediction_form"):
                 format_func=lambda value: (
                     "1 · Aktif" if value == 1 else "2 · Nonaktif"
                 ),
-                help=("1 = aktif, 2 = nonaktif"),
+                help="1 = aktif, 2 = nonaktif",
             )
 
     st.write("")
 
-    # =====================================================
-    # AKTIVITAS
-    # =====================================================
+    # -----------------------------------------------------
+    # AKTIVITAS PENGGUNAAN
+    # -----------------------------------------------------
 
     section_title("Aktivitas penggunaan")
 
-    with st.container(
-        border=True,
-    ):
+    with st.container(border=True):
 
         col1, col2, col3 = st.columns(
             3,
@@ -130,7 +123,7 @@ with st.form("prediction_form"):
                 min_value=0,
                 value=2,
                 step=1,
-                help=("Jumlah panggilan yang mengalami kegagalan"),
+                help="Jumlah panggilan yang mengalami kegagalan",
             )
 
         with col2:
@@ -141,7 +134,7 @@ with st.form("prediction_form"):
                 format_func=lambda value: (
                     "0 · Tidak ada" if value == 0 else "1 · Ada"
                 ),
-                help=("0 = tidak ada keluhan, " "1 = terdapat keluhan "),
+                help="0 = tidak ada keluhan, 1 = terdapat keluhan",
             )
 
         with col3:
@@ -166,7 +159,7 @@ with st.form("prediction_form"):
                 min_value=0,
                 value=3000,
                 step=1,
-                help=("Total durasi penggunaan " "panggilan dalam detik"),
+                help=("Total durasi penggunaan panggilan " "dalam detik"),
             )
 
         with col5:
@@ -176,7 +169,7 @@ with st.form("prediction_form"):
                 min_value=0,
                 value=60,
                 step=1,
-                help=("Total jumlah panggilan"),
+                help="Total jumlah panggilan",
             )
 
         frequency_sms = st.number_input(
@@ -184,20 +177,18 @@ with st.form("prediction_form"):
             min_value=0,
             value=50,
             step=1,
-            help=("Total jumlah pesan SMS"),
+            help="Total jumlah pesan SMS",
         )
 
     st.write("")
 
-    # =====================================================
-    # CUSTOMER VALUE
-    # =====================================================
+    # -----------------------------------------------------
+    # NILAI PELANGGAN
+    # -----------------------------------------------------
 
     section_title("Nilai pelanggan")
 
-    with st.container(
-        border=True,
-    ):
+    with st.container(border=True):
 
         col1, col2 = st.columns(
             2,
@@ -259,7 +250,6 @@ if submitted:
                 frequency_use,
                 frequency_sms,
                 distinct_called,
-                # age_group,
                 tariff_plan,
                 status,
                 age,
@@ -283,7 +273,7 @@ if submitted:
     st.divider()
 
     # =====================================================
-    # RESULT
+    # HASIL PREDIKSI
     # =====================================================
 
     section_title(
@@ -336,7 +326,7 @@ if submitted:
     st.divider()
 
     # =====================================================
-    # SHAP LOCAL
+    # INTERPRETASI SHAP LOKAL
     # =====================================================
 
     section_title(
@@ -354,5 +344,99 @@ if submitted:
     st.caption(
         "Waterfall plot menjelaskan kontribusi fitur "
         "dari nilai dasar menuju output model. "
-        "Nilai SHAP tidak menunjukkan hubungan sebab-akibat"
+        "Nilai SHAP tidak menunjukkan hubungan sebab-akibat."
     )
+
+    # =====================================================
+    # REKOMENDASI TINDAK LANJUT
+    # =====================================================
+
+    st.divider()
+
+    section_title(
+        "Rekomendasi tindak lanjut",
+        "Saran awal berbasis aturan dari hasil prediksi dan kontribusi SHAP",
+    )
+
+    if prediction != 1:
+
+        st.info(
+            "Pelanggan ini diklasifikasikan sebagai tidak churn. "
+            "Rekomendasi retensi berbasis aturan tidak ditampilkan "
+            "untuk prediksi ini."
+        )
+
+    else:
+
+        with st.spinner("Menyusun rekomendasi..."):
+
+            local_explanation = explainer(
+                input_data,
+                check_additivity=False,
+            )
+
+            shap_matrix = get_shap_matrix(
+                local_explanation,
+            )
+
+            shap_row = shap_matrix[0]
+
+            recommendation_result = local_recommendations(
+                input_data.iloc[0],
+                shap_row,
+            )
+
+        # -------------------------------------------------
+        # REKOMENDASI BERDASARKAN ATURAN
+        # -------------------------------------------------
+
+        if not recommendation_result["rekomendasi"]:
+
+            st.info(
+                "Belum ada aturan rekomendasi yang terpenuhi. "
+                "Kontribusi fitur yang dapat ditindaklanjuti "
+                "belum melewati ambang yang ditetapkan."
+            )
+
+        for item in recommendation_result["rekomendasi"]:
+
+            with st.container(border=True):
+
+                st.markdown(f"**{item['id']} · {item['judul']}**")
+
+                st.markdown(
+                    "\n".join(f"- {suggestion}" for suggestion in item["saran"])
+                )
+
+                trigger_text = ", ".join(
+                    (f"{name} = {value:g} " f"(SHAP {shap_value:+.4f})")
+                    for name, value, shap_value in item["pemicu"]
+                )
+
+                st.caption(f"Dasar rekomendasi: {trigger_text}. " f"{item['alasan']}")
+
+                st.caption(f"Batasan interpretasi: {item['batasan']}")
+
+                if item["referensi"]:
+
+                    st.caption(f"Referensi: {item['referensi']}")
+
+        # -------------------------------------------------
+        # FAKTOR KONTEKSTUAL
+        # -------------------------------------------------
+
+        if recommendation_result["konteks"]:
+
+            with st.expander(
+                "Faktor konteks (bukan tindakan langsung)",
+            ):
+
+                for context in recommendation_result["konteks"]:
+
+                    st.markdown(
+                        f"- **{context['fitur']}**: "
+                        f"{context['catatan']} "
+                        f"(SHAP {context['shap']:+.4f})"
+                    )
+
+    st.caption(DISCLAIMER)
