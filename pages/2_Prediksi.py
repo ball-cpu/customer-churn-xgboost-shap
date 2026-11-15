@@ -11,16 +11,11 @@ from utils.constants import FEATURES
 from utils.loader import load_model
 from utils.predictor import predict_single
 from utils.shap_utils import plot_waterfall
-
 from utils.recommendation import (
     DISCLAIMER,
     get_shap_matrix,
     local_recommendations,
 )
-
-# =========================================================
-# INITIALIZATION
-# =========================================================
 
 apply_style()
 
@@ -35,15 +30,15 @@ page_header(
 st.divider()
 
 
-# =========================================================
+# =====================================================
 # INPUT FORM
-# =========================================================
+# =====================================================
 
 with st.form("prediction_form"):
 
-    # -----------------------------------------------------
+    # =================================================
     # INFORMASI PELANGGAN
-    # -----------------------------------------------------
+    # =================================================
 
     section_title("Informasi pelanggan")
 
@@ -61,7 +56,7 @@ with st.form("prediction_form"):
                 min_value=0,
                 value=20,
                 step=1,
-                help=("Total lama berlangganan pelanggan " "dalam bulan"),
+                help="Total lama berlangganan pelanggan dalam bulan",
             )
 
         with col2:
@@ -74,12 +69,12 @@ with st.form("prediction_form"):
                 help="Usia pelanggan sesuai data",
             )
 
-        col3, col4 = st.columns(
+        col4, col5 = st.columns(
             2,
             gap="medium",
         )
 
-        with col3:
+        with col4:
 
             tariff_plan = st.selectbox(
                 "Jenis Tarif",
@@ -90,7 +85,7 @@ with st.form("prediction_form"):
                 help="1 = Pay as you go, 2 = Contractual",
             )
 
-        with col4:
+        with col5:
 
             status = st.selectbox(
                 "Status Pelanggan",
@@ -103,9 +98,9 @@ with st.form("prediction_form"):
 
     st.write("")
 
-    # -----------------------------------------------------
+    # =================================================
     # AKTIVITAS PENGGUNAAN
-    # -----------------------------------------------------
+    # =================================================
 
     section_title("Aktivitas penggunaan")
 
@@ -144,7 +139,7 @@ with st.form("prediction_form"):
                 min_value=0,
                 value=15,
                 step=1,
-                help=("Jumlah nomor telepon berbeda " "yang dihubungi"),
+                help="Jumlah nomor telepon berbeda yang dihubungi",
             )
 
         col4, col5 = st.columns(
@@ -159,7 +154,7 @@ with st.form("prediction_form"):
                 min_value=0,
                 value=3000,
                 step=1,
-                help=("Total durasi penggunaan panggilan " "dalam detik"),
+                help="Total durasi penggunaan panggilan dalam detik",
             )
 
         with col5:
@@ -182,11 +177,11 @@ with st.form("prediction_form"):
 
     st.write("")
 
-    # -----------------------------------------------------
-    # NILAI PELANGGAN
-    # -----------------------------------------------------
+    # =================================================
+    # ATRIBUT DATASET
+    # =================================================
 
-    section_title("Nilai pelanggan")
+    section_title("Atribut dataset")
 
     with st.container(border=True):
 
@@ -204,8 +199,10 @@ with st.form("prediction_form"):
                 value=0,
                 step=1,
                 help=(
-                    "Atribut ordinal pada dataset yang "
-                    "merepresentasikan tingkat charge"
+                    "Atribut ordinal pada dataset. Nilainya bukan "
+                    "nominal uang. Dokumentasi dataset menyebutkan "
+                    "rentang 0–9, tetapi data yang digunakan juga "
+                    "memuat nilai 10."
                 ),
             )
 
@@ -218,9 +215,8 @@ with st.form("prediction_form"):
                 step=0.01,
                 format="%.2f",
                 help=(
-                    "Nilai pelanggan yang dihitung dalam dataset. "
-                    "Dokumentasi UCI tidak mencantumkan rumus "
-                    "atau satuan perhitungannya"
+                    "Nilai numerik pada dataset. Dokumentasi UCI "
+                    "tidak mencantumkan rumus atau satuan perhitungannya."
                 ),
             )
 
@@ -233,9 +229,9 @@ with st.form("prediction_form"):
     )
 
 
-# =========================================================
+# =====================================================
 # PREDICTION
-# =========================================================
+# =====================================================
 
 if submitted:
 
@@ -267,14 +263,13 @@ if submitted:
         )
 
     churn_probability = float(probability[1])
-
     non_churn_probability = float(probability[0])
 
     st.divider()
 
-    # =====================================================
-    # HASIL PREDIKSI
-    # =====================================================
+    # =================================================
+    # RESULT
+    # =================================================
 
     section_title(
         "Hasil prediksi",
@@ -285,14 +280,14 @@ if submitted:
 
         st.error("Churn")
 
-        st.caption("Model mengklasifikasikan observasi ini " "sebagai pelanggan churn")
+        st.caption("Model mengklasifikasikan observasi ini " "sebagai pelanggan churn.")
 
     else:
 
         st.success("Tidak Churn")
 
         st.caption(
-            "Model mengklasifikasikan observasi ini " "sebagai pelanggan non-churn"
+            "Model mengklasifikasikan observasi ini " "sebagai pelanggan non-churn."
         )
 
     st.write("")
@@ -320,14 +315,14 @@ if submitted:
 
     st.caption(
         "Probabilitas merupakan keluaran klasifikasi "
-        "model untuk observasi yang dimasukkan"
+        "model untuk observasi yang dimasukkan."
     )
 
     st.divider()
 
-    # =====================================================
-    # INTERPRETASI SHAP LOKAL
-    # =====================================================
+    # =================================================
+    # SHAP LOCAL
+    # =================================================
 
     section_title(
         "Interpretasi lokal",
@@ -341,102 +336,82 @@ if submitted:
             input_data,
         )
 
+        explanation = explainer(
+            input_data,
+            check_additivity=False,
+        )
+
+        shap_matrix = get_shap_matrix(explanation)
+
     st.caption(
         "Waterfall plot menjelaskan kontribusi fitur "
         "dari nilai dasar menuju output model. "
         "Nilai SHAP tidak menunjukkan hubungan sebab-akibat."
     )
 
-    # =====================================================
-    # REKOMENDASI TINDAK LANJUT
-    # =====================================================
+    # =================================================
+    # LOCAL RECOMMENDATION
+    # =================================================
 
     st.divider()
 
     section_title(
         "Rekomendasi tindak lanjut",
-        "Saran awal berbasis aturan dari hasil prediksi dan kontribusi SHAP",
+        "Saran penanganan berdasarkan prediksi dan kontribusi SHAP lokal",
     )
 
-    if prediction != 1:
+    if prediction == 1:
 
-        st.info(
-            "Pelanggan ini diklasifikasikan sebagai tidak churn. "
-            "Rekomendasi retensi berbasis aturan tidak ditampilkan "
-            "untuk prediksi ini."
+        recommendation_result = local_recommendations(
+            input_data.iloc[0],
+            shap_matrix[0],
         )
+
+        recommendations = recommendation_result["rekomendasi"]
+
+        if recommendations:
+
+            for item in recommendations:
+
+                with st.container(border=True):
+
+                    st.markdown(f"**{item['judul']}**")
+
+                    st.markdown("**Saran tindak lanjut**")
+
+                    st.write(item["saran"])
+
+                    driver_text = ", ".join(
+                        (
+                            f"{driver['fitur']} = {driver['nilai']} "
+                            f"(SHAP {driver['shap']:+.4f})"
+                        )
+                        for driver in item["drivers"]
+                    )
+
+                    st.markdown(
+                        f"**Dasar pertimbangan:** {driver_text}. " f"{item['alasan']}"
+                    )
+
+                    st.caption(f"Batasan: {item['batasan']}")
+
+            st.caption(DISCLAIMER)
+
+        else:
+
+            st.info(
+                "Tidak ditemukan fitur dengan kontribusi SHAP positif "
+                "yang memenuhi aturan rekomendasi pada observasi ini. "
+                "Hasil prediksi tetap perlu ditinjau berdasarkan "
+                "informasi pelanggan yang tersedia."
+            )
+
+            st.caption(DISCLAIMER)
 
     else:
 
-        with st.spinner("Menyusun rekomendasi..."):
-
-            local_explanation = explainer(
-                input_data,
-                check_additivity=False,
-            )
-
-            shap_matrix = get_shap_matrix(
-                local_explanation,
-            )
-
-            shap_row = shap_matrix[0]
-
-            recommendation_result = local_recommendations(
-                input_data.iloc[0],
-                shap_row,
-            )
-
-        # -------------------------------------------------
-        # REKOMENDASI BERDASARKAN ATURAN
-        # -------------------------------------------------
-
-        if not recommendation_result["rekomendasi"]:
-
-            st.info(
-                "Belum ada aturan rekomendasi yang terpenuhi. "
-                "Kontribusi fitur yang dapat ditindaklanjuti "
-                "belum melewati ambang yang ditetapkan."
-            )
-
-        for item in recommendation_result["rekomendasi"]:
-
-            with st.container(border=True):
-
-                st.markdown(f"**{item['id']} · {item['judul']}**")
-
-                st.markdown(
-                    "\n".join(f"- {suggestion}" for suggestion in item["saran"])
-                )
-
-                trigger_text = ", ".join(
-                    (f"{name} = {value:g} " f"(SHAP {shap_value:+.4f})")
-                    for name, value, shap_value in item["pemicu"]
-                )
-
-                st.caption(f"Dasar rekomendasi: {trigger_text}. " f"{item['alasan']}")
-
-                st.caption(f"Batasan interpretasi: {item['batasan']}")
-
-                if item["referensi"]:
-
-                    st.caption(f"Referensi: {item['referensi']}")
-
-        # -------------------------------------------------
-        # FAKTOR KONTEKSTUAL
-        # -------------------------------------------------
-
-        if recommendation_result["konteks"]:
-
-            with st.expander(
-                "Faktor konteks (bukan tindakan langsung)",
-            ):
-
-                for context in recommendation_result["konteks"]:
-
-                    st.markdown(
-                        f"- **{context['fitur']}**: "
-                        f"{context['catatan']} "
-                        f"(SHAP {context['shap']:+.4f})"
-                    )
-
-    st.caption(DISCLAIMER)
+        st.info(
+            "Rekomendasi tindak lanjut tidak ditampilkan karena "
+            "model mengklasifikasikan observasi ini sebagai "
+            "pelanggan tidak churn."
+        )

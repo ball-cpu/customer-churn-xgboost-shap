@@ -7,7 +7,11 @@ from style import (
     section_title,
 )
 
-from utils.constants import FEATURES
+from utils.constants import (
+    FEATURES,
+    FEATURE_LABELS,
+)
+
 from utils.loader import load_model
 from utils.predictor import predict_batch
 from utils.preprocessing import prepare_features
@@ -26,13 +30,10 @@ from utils.recommendation import (
     local_recommendations,
 )
 
-# =========================================================
-# INITIALIZATION
-# =========================================================
-
 apply_style()
 
 model, explainer = load_model()
+
 
 page_header(
     "Analisis Global",
@@ -42,14 +43,15 @@ page_header(
 st.divider()
 
 
-# =========================================================
+# =====================================================
 # INPUT DATA
-# =========================================================
+# =====================================================
 
 section_title(
     "Input data",
     "Unggah file CSV dengan struktur fitur yang sama seperti dataset penelitian",
 )
+
 
 uploaded_file = st.file_uploader(
     "Pilih file CSV",
@@ -84,9 +86,9 @@ if uploaded_file is None:
     st.stop()
 
 
-# =========================================================
+# =====================================================
 # READ DATA
-# =========================================================
+# =====================================================
 
 try:
 
@@ -99,9 +101,9 @@ except Exception as error:
     st.stop()
 
 
-# =========================================================
+# =====================================================
 # VALIDATION
-# =========================================================
+# =====================================================
 
 try:
 
@@ -114,42 +116,35 @@ except ValueError as error:
     st.stop()
 
 
-if data.empty:
-
-    st.error("File tidak memiliki observasi untuk dianalisis.")
-
-    st.stop()
-
-
 duplicate_count = int(data.duplicated().sum())
 
 
-# =========================================================
+# =====================================================
 # DATA SUMMARY
-# =========================================================
+# =====================================================
 
 with st.container(border=True):
 
-    col1, col2, col3 = st.columns(
+    c1, c2, c3 = st.columns(
         3,
         gap="large",
     )
 
-    with col1:
+    with c1:
 
         st.metric(
             "Observasi",
             f"{len(data):,}",
         )
 
-    with col2:
+    with c2:
 
         st.metric(
             "Fitur model",
             len(FEATURES),
         )
 
-    with col3:
+    with c3:
 
         st.metric(
             "Duplikat",
@@ -161,7 +156,7 @@ if duplicate_count > 0:
 
     st.warning(
         f"Ditemukan {duplicate_count} baris duplikat. "
-        "Aplikasi tidak menghapus duplikasi secara otomatis."
+        "Aplikasi tidak menghapus duplikasi otomatis."
     )
 
 
@@ -176,9 +171,9 @@ with st.expander("Pratinjau data"):
 st.divider()
 
 
-# =========================================================
-# BATCH PREDICTION
-# =========================================================
+# =====================================================
+# PREDICTION
+# =====================================================
 
 section_title(
     "Hasil prediksi",
@@ -201,26 +196,29 @@ churn_count = int((predictions == 1).sum())
 non_churn_count = int((predictions == 0).sum())
 
 
-col1, col2, col3 = st.columns(
+m1, m2, m3 = st.columns(
     3,
     gap="large",
 )
 
-with col1:
+
+with m1:
 
     st.metric(
         "Total observasi",
         f"{total:,}",
     )
 
-with col2:
+
+with m2:
 
     st.metric(
         "Prediksi churn",
         f"{churn_count:,}",
     )
 
-with col3:
+
+with m3:
 
     st.metric(
         "Prediksi tidak churn",
@@ -231,9 +229,9 @@ with col3:
 st.write("")
 
 
-# =========================================================
+# =====================================================
 # RESULT TABLE
-# =========================================================
+# =====================================================
 
 result = raw_data.copy()
 
@@ -266,9 +264,9 @@ st.download_button(
 st.divider()
 
 
-# =========================================================
-# GLOBAL SHAP INTERPRETATION
-# =========================================================
+# =====================================================
+# SHAP GLOBAL
+# =====================================================
 
 section_title(
     "Interpretasi global",
@@ -278,6 +276,13 @@ section_title(
 
 with st.spinner("Menghitung interpretasi SHAP..."):
 
+    explanation = explainer(
+        data,
+        check_additivity=False,
+    )
+
+    shap_matrix = get_shap_matrix(explanation)
+
     plot_summary(
         explainer,
         data,
@@ -286,24 +291,21 @@ with st.spinner("Menghitung interpretasi SHAP..."):
 
 st.caption(
     "Beeswarm menunjukkan distribusi nilai SHAP untuk setiap fitur. "
-    "Nilai positif menunjukkan kontribusi terhadap output model "
-    "ke arah churn, sedangkan nilai negatif menunjukkan kontribusi "
-    "ke arah sebaliknya."
+    "Nilai positif menunjukkan kontribusi terhadap peningkatan "
+    "output model menuju kelas churn, sedangkan nilai negatif "
+    "menunjukkan kontribusi ke arah sebaliknya."
 )
 
 
-# =========================================================
-# GLOBAL FEATURE IMPORTANCE
-# =========================================================
+# =====================================================
+# GLOBAL IMPORTANCE
+# =====================================================
 
 st.write("")
 
 section_title(
     "Peringkat kontribusi fitur",
-    (
-        "Mean |SHAP| digunakan untuk mengukur besarnya "
-        "kontribusi rata-rata fitur terhadap output model"
-    ),
+    "Mean |SHAP| digunakan untuk mengukur besarnya kontribusi rata-rata fitur terhadap output model",
 )
 
 
@@ -314,104 +316,14 @@ plot_global_importance(
 
 
 st.caption(
-    "Semakin besar Mean |SHAP|, semakin besar kontribusi rata-rata "
-    "fitur terhadap output model. Nilai ini menunjukkan besarnya "
-    "kontribusi, bukan arah kontribusi."
+    "Semakin besar Mean |SHAP|, semakin besar kontribusi absolut "
+    "rata-rata fitur terhadap output model."
 )
 
 
-# =========================================================
-# SHAP EXPLANATION MATRIX
-# =========================================================
-
-with st.spinner("Menyusun interpretasi SHAP..."):
-
-    explanation = explainer(
-        data,
-        check_additivity=False,
-    )
-
-    shap_matrix = get_shap_matrix(
-        explanation,
-    )
-
-
-# =========================================================
-# INTERPRETATION SUMMARY
-# =========================================================
-
-with st.expander(
-    "Ringkasan interpretasi",
-    expanded=True,
-):
-
-    mean_abs = abs(shap_matrix).mean(axis=0)
-
-    order = mean_abs.argsort()[::-1]
-
-    if len(order) >= 2:
-
-        from utils.constants import FEATURE_LABELS
-
-        top_index = int(order[0])
-
-        second_index = int(order[1])
-
-        top_feature = FEATURE_LABELS.get(
-            FEATURES[top_index],
-            FEATURES[top_index],
-        )
-
-        second_feature = FEATURE_LABELS.get(
-            FEATURES[second_index],
-            FEATURES[second_index],
-        )
-
-        top_value = float(mean_abs[top_index])
-
-        second_value = float(mean_abs[second_index])
-
-        st.write(f"""
-            Berdasarkan Mean |SHAP| pada data yang dianalisis,
-            **{top_feature}** memiliki kontribusi rata-rata
-            terbesar terhadap output model dengan nilai
-            **{top_value:.4f}**.
-
-            Fitur berikutnya adalah **{second_feature}**
-            dengan nilai Mean |SHAP| sebesar **{second_value:.4f}**.
-            """)
-
-    elif len(order) == 1:
-
-        top_index = int(order[0])
-
-        top_feature = FEATURES[top_index]
-
-        top_value = float(mean_abs[top_index])
-
-        st.write(f"""
-            Fitur dengan kontribusi rata-rata terbesar adalah
-            **{top_feature}**, dengan nilai Mean |SHAP|
-            sebesar **{top_value:.4f}**.
-            """)
-
-    st.caption(
-        "Ringkasan dibuat berdasarkan nilai SHAP pada data input "
-        "dan bukan merupakan kesimpulan kausal."
-    )
-
-
-# =========================================================
-# GLOBAL RECOMMENDATION
-# =========================================================
-
-st.divider()
-
-section_title(
-    "Rekomendasi strategis",
-    "Saran evaluasi berdasarkan fitur yang paling berpengaruh pada data",
-)
-
+# =====================================================
+# GLOBAL FEATURE SUMMARY
+# =====================================================
 
 global_summary = global_feature_summary(
     data,
@@ -419,64 +331,99 @@ global_summary = global_feature_summary(
 )
 
 
-recommendations = global_recommendations(
-    global_summary,
-)
+with st.expander(
+    "Lihat peringkat kontribusi seluruh fitur",
+):
+
+    display_summary = global_summary[
+        [
+            "Peringkat",
+            "Fitur",
+            "Mean |SHAP|",
+        ]
+    ].copy()
+
+    display_summary["Mean |SHAP|"] = display_summary["Mean |SHAP|"].round(4)
+
+    st.dataframe(
+        display_summary,
+        hide_index=True,
+        width="stretch",
+    )
 
 
-if not recommendations:
-
-    st.info("Belum tersedia rekomendasi strategis untuk data ini.")
-
-
-for item in recommendations:
-
-    with st.container(border=True):
-
-        st.markdown(f"**{item['fitur']}**")
-
-        if item["status"] == "rekomendasi":
-
-            st.markdown(f"**Saran:** {item['saran']}")
-
-            st.write(f"**Alasan:** {item['arah']}")
-
-            st.write(f"**Tindak lanjut:** {item['tindak']}")
-
-        elif item["status"] == "ditahan":
-
-            st.write(f"**Catatan:** {item['catatan']}")
-
-        else:
-
-            st.write(f"**Catatan:** {item['catatan']}")
-
-
-st.caption(DISCLAIMER)
-
-
-# =========================================================
-# LOCAL INTERPRETATION
-# =========================================================
+# =====================================================
+# GLOBAL RECOMMENDATIONS
+# =====================================================
 
 st.divider()
 
 section_title(
+    "Rekomendasi tindak lanjut perusahaan",
+    "Saran berdasarkan tiga fitur dengan kontribusi global tertinggi",
+)
+
+
+global_result = global_recommendations(
+    global_summary,
+    top_n=3,
+)
+
+
+if global_result:
+
+    for item in global_result:
+
+        with st.container(border=True):
+
+            st.markdown(f"**{item['peringkat']}. {item['judul']}**")
+
+            st.caption(
+                f"Fitur: {item['fitur']} · " f"Mean |SHAP|: {item['mean_abs_shap']:.4f}"
+            )
+
+            st.markdown("**Saran tindak lanjut**")
+
+            st.write(item["saran"])
+
+            st.caption(f"Batasan: {item['batasan']}")
+
+    st.caption(DISCLAIMER)
+
+else:
+
+    st.info(
+        "Tidak terdapat fitur dalam tiga peringkat teratas "
+        "yang memiliki aturan rekomendasi pada aplikasi ini. "
+        "Peringkat kontribusi tetap dapat dilihat pada tabel "
+        "dan visualisasi di atas."
+    )
+
+
+st.divider()
+
+
+# =====================================================
+# LOCAL INTERPRETATION
+# =====================================================
+
+section_title(
     "Interpretasi satu observasi",
-    "Pilih satu baris untuk melihat kontribusi fitur dan rekomendasi tindak lanjut",
+    "Pilih satu baris untuk melihat kontribusi fitur secara lokal",
 )
 
 
 selected_index = st.number_input(
     "Nomor baris",
     min_value=0,
-    max_value=len(data) - 1,
+    max_value=max(
+        len(data) - 1,
+        0,
+    ),
     value=0,
     step=1,
 )
 
-
-selected_index = int(selected_index)
 
 selected_data = data.iloc[[selected_index]]
 
@@ -485,44 +432,41 @@ selected_prediction = int(predictions[selected_index])
 selected_probability = float(probabilities[selected_index])
 
 
-# ---------------------------------------------------------
-# SELECTED PREDICTION
-# ---------------------------------------------------------
-
 if selected_prediction == 1:
 
-    st.error(f"Churn · probabilitas {selected_probability * 100:.2f}%")
+    st.error(f"Churn · probabilitas " f"{selected_probability * 100:.2f}%")
 
 else:
 
-    st.success(f"Tidak Churn · probabilitas {selected_probability * 100:.2f}%")
+    st.success(f"Tidak Churn · probabilitas " f"{selected_probability * 100:.2f}%")
 
-
-# ---------------------------------------------------------
-# FEATURE VALUES
-# ---------------------------------------------------------
 
 with st.expander("Lihat nilai fitur"):
 
     st.dataframe(
         selected_data.T.rename(
             columns={
-                selected_data.index[0]: "Nilai",
+                selected_index: "Nilai",
             }
         ),
         width="stretch",
     )
 
 
-# ---------------------------------------------------------
-# LOCAL SHAP WATERFALL
-# ---------------------------------------------------------
-
 with st.spinner("Menghitung interpretasi lokal..."):
 
     plot_waterfall(
         explainer,
         selected_data,
+    )
+
+    local_explanation = explainer(
+        selected_data,
+        check_additivity=False,
+    )
+
+    local_shap_matrix = get_shap_matrix(
+        local_explanation,
     )
 
 
@@ -532,30 +476,30 @@ st.caption(
 )
 
 
-# =========================================================
-# LOCAL RECOMMENDATION
-# =========================================================
+# =====================================================
+# LOCAL RECOMMENDATIONS
+# =====================================================
 
-st.write("")
+st.divider()
 
 section_title(
     "Rekomendasi tindak lanjut pelanggan",
-    "Saran evaluasi berdasarkan hasil prediksi dan kontribusi SHAP lokal",
+    "Saran berdasarkan prediksi dan kontribusi SHAP lokal",
 )
 
 
 if selected_prediction == 1:
 
-    selected_shap = shap_matrix[selected_index]
-
-    local_result = local_recommendations(
+    recommendation_result = local_recommendations(
         selected_data.iloc[0],
-        selected_shap,
+        local_shap_matrix[0],
     )
 
-    if local_result["rekomendasi"]:
+    recommendations = recommendation_result["rekomendasi"]
 
-        for item in local_result["rekomendasi"]:
+    if recommendations:
+
+        for item in recommendations:
 
             with st.container(border=True):
 
@@ -563,31 +507,37 @@ if selected_prediction == 1:
 
                 st.markdown("**Saran tindak lanjut**")
 
-                for suggestion in item["saran"]:
+                st.write(item["saran"])
 
-                    st.markdown(f"- {suggestion}")
+                driver_text = ", ".join(
+                    (
+                        f"{driver['fitur']} = {driver['nilai']} "
+                        f"(SHAP {driver['shap']:+.4f})"
+                    )
+                    for driver in item["drivers"]
+                )
 
-                st.markdown("**Alasan rekomendasi**")
+                st.markdown(
+                    f"**Dasar pertimbangan:** {driver_text}. " f"{item['alasan']}"
+                )
 
-                st.write(item["alasan"])
+                st.caption(f"Batasan: {item['batasan']}")
 
-        if local_result.get("konteks"):
-
-            with st.expander("Informasi tambahan pelanggan"):
-
-                for context in local_result["konteks"]:
-
-                    st.markdown(f"- **{context['fitur']}**: " f"{context['catatan']}")
+        st.caption(DISCLAIMER)
 
     else:
 
-        st.info("Belum ada aturan rekomendasi yang terpenuhi " "untuk pelanggan ini.")
+        st.info(
+            "Tidak ditemukan fitur dengan kontribusi SHAP positif "
+            "yang memenuhi aturan rekomendasi pada observasi ini."
+        )
+
+        st.caption(DISCLAIMER)
 
 else:
 
     st.info(
-        "Pelanggan diprediksi tidak churn. " "Rekomendasi retensi tidak ditampilkan."
+        "Rekomendasi tindak lanjut tidak ditampilkan karena "
+        "model mengklasifikasikan observasi ini sebagai "
+        "pelanggan tidak churn."
     )
-
-
-st.caption(DISCLAIMER)
