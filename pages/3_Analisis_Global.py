@@ -429,6 +429,10 @@ with manual_col:
                 st.write(item["saran"])
 
                 st.caption(f"Batasan: {item['batasan']}")
+                st.caption("Dasar penelitian: " + "; ".join(item["sumber"]))
+
+                with st.expander("Lihat dasar rekomendasi"):
+                    st.write(item["dasar_penelitian"])
 
     else:
 
@@ -639,6 +643,10 @@ if selected_prediction == 1:
                     )
 
                     st.caption(f"Batasan: {item['batasan']}")
+                    st.caption("Dasar penelitian: " + "; ".join(item["sumber"]))
+
+                    with st.expander("Lihat dasar rekomendasi"):
+                        st.write(item["dasar_penelitian"])
 
         else:
 

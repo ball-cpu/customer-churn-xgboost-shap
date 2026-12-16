@@ -11,10 +11,127 @@ TOP_N_GLOBAL = 3
 
 DISCLAIMER = (
     "Rekomendasi merupakan bahan pertimbangan awal berdasarkan pola "
-    "prediksi model. Nilai SHAP menjelaskan kontribusi fitur terhadap "
-    "output model, bukan hubungan sebab-akibat. Efektivitas tindakan "
-    "yang disarankan belum diuji pada perusahaan telekomunikasi."
+    "prediksi model dan penelitian terdahulu. Nilai SHAP menjelaskan "
+    "kontribusi fitur terhadap output model, bukan hubungan sebab-akibat. "
+    "Efektivitas tindakan yang disarankan belum diuji pada perusahaan "
+    "telekomunikasi."
 )
+
+
+# =========================================================
+# DASAR PENELITIAN DAN ATURAN REKOMENDASI
+# =========================================================
+
+RECOMMENDATION_RULES = {
+    "Frequency of use": {
+        "judul": "Evaluasi frekuensi penggunaan pelanggan",
+        "saran": (
+            "Perusahaan dapat memprioritaskan pemeriksaan pelanggan "
+            "dengan frekuensi penggunaan rendah dan hasil prediksi "
+            "churn yang tinggi. Pemeriksaan dapat diarahkan pada "
+            "kesesuaian paket dengan kebutuhan pelanggan. Penawaran "
+            "layanan yang disesuaikan dapat dipertimbangkan setelah "
+            "kebutuhan pelanggan dievaluasi."
+        ),
+        "alasan": (
+            "Frekuensi penggunaan merupakan salah satu atribut dengan "
+            "kontribusi absolut rata-rata tertinggi. Pada hasil penelitian, "
+            "nilai atribut yang rendah cenderung memberikan kontribusi "
+            "positif terhadap prediksi Churn."
+        ),
+        "batasan": (
+            "Nilai frekuensi penggunaan tidak menjelaskan alasan pelanggan "
+            "menggunakan layanan dengan intensitas tertentu. Data satu "
+            "periode juga tidak cukup untuk menyimpulkan perubahan "
+            "perilaku penggunaan dari waktu ke waktu."
+        ),
+        "sumber": ["Zdziebko et al. (2024)"],
+        "dasar_penelitian": (
+            "Zdziebko et al. (2024) membahas aktivitas dan perubahan "
+            "penggunaan layanan panggilan sebagai informasi yang relevan "
+            "dalam identifikasi kecenderungan churn serta penggunaan "
+            "penawaran yang disesuaikan dengan preferensi pelanggan "
+            "sebagai tindakan retensi."
+        ),
+    },
+    "Call  Failure": {
+        "judul": "Pemeriksaan riwayat panggilan gagal",
+        "saran": (
+            "Perusahaan dapat memeriksa catatan kegagalan panggilan "
+            "untuk mengidentifikasi kemungkinan gangguan teknis atau "
+            "jaringan. Apabila gangguan terkonfirmasi, tindak lanjut "
+            "dapat dilakukan melalui perbaikan teknis dan komunikasi "
+            "yang jelas kepada pelanggan. Permintaan maaf atau "
+            "kompensasi dapat dipertimbangkan sesuai kondisi gangguan "
+            "dan kebijakan penyedia layanan."
+        ),
+        "alasan": (
+            "Jumlah panggilan gagal memiliki kontribusi positif terhadap "
+            "output prediksi Churn pada observasi ini. Pada interpretasi "
+            "global, nilai atribut yang tinggi cenderung memberikan "
+            "kontribusi positif terhadap prediksi Churn."
+        ),
+        "batasan": (
+            "Dataset hanya mencatat jumlah panggilan gagal, tanpa "
+            "informasi penyebab, lokasi, waktu kejadian, atau sumber "
+            "gangguan. Nilai ini tidak secara langsung membuktikan "
+            "adanya gangguan jaringan."
+        ),
+        "sumber": [
+            "Ribeiro et al. (2024)",
+            "Major & Williams (2026)",
+        ],
+        "dasar_penelitian": (
+            "Ribeiro et al. (2024) mengidentifikasi kualitas layanan "
+            "jaringan sebagai aspek yang berkaitan dengan perpindahan "
+            "pelanggan, tetapi menjelaskan bahwa tingkat call failure "
+            "tidak selalu menunjukkan pengaruh signifikan terhadap churn. "
+            "Major & Williams (2026) membahas pemulihan layanan melalui "
+            "respons cepat, penjelasan masalah, permintaan maaf, dan "
+            "kompensasi setelah terjadi kegagalan layanan."
+        ),
+    },
+    "Seconds of Use": {
+        "judul": "Evaluasi durasi penggunaan layanan",
+        "saran": (
+            "Perusahaan dapat memprioritaskan pemeriksaan pelanggan "
+            "dengan durasi penggunaan rendah dan hasil prediksi churn "
+            "yang tinggi. Evaluasi dapat dilakukan terhadap kebutuhan "
+            "penggunaan dan kesesuaian paket pelanggan. Penyesuaian "
+            "paket atau penawaran layanan dapat dipertimbangkan "
+            "berdasarkan hasil evaluasi tersebut."
+        ),
+        "alasan": (
+            "Durasi penggunaan merupakan salah satu atribut dengan "
+            "kontribusi absolut rata-rata tertinggi. Pada hasil penelitian, "
+            "nilai atribut yang rendah cenderung memberikan kontribusi "
+            "positif terhadap prediksi Churn."
+        ),
+        "batasan": (
+            "Durasi penggunaan tidak menjelaskan kebutuhan, kepuasan, "
+            "atau alasan pelanggan menggunakan layanan. Data satu "
+            "periode juga tidak cukup untuk menyimpulkan perubahan "
+            "perilaku penggunaan dari waktu ke waktu."
+        ),
+        "sumber": [
+            "Zdziebko et al. (2024)",
+            "Abdelhady & Mohamed (2025)",
+        ],
+        "dasar_penelitian": (
+            "Zdziebko et al. (2024) menggunakan informasi durasi dan "
+            "aktivitas panggilan dalam pemodelan churn serta membahas "
+            "penyesuaian penawaran berdasarkan kebutuhan pelanggan. "
+            "Abdelhady & Mohamed (2025) mengidentifikasi total durasi "
+            "penggunaan layanan sebagai atribut penting dalam pemodelan "
+            "churn dan membahas penyesuaian layanan dalam strategi retensi."
+        ),
+    },
+}
+
+
+# =========================================================
+# SHAP UTILITIES
+# =========================================================
 
 
 def get_shap_matrix(explanation: Any) -> np.ndarray:
@@ -31,13 +148,10 @@ def get_shap_matrix(explanation: Any) -> np.ndarray:
     )
 
     if values.ndim == 3:
-
         if values.shape[-1] == 2:
             values = values[:, :, 1]
-
         elif values.shape[-1] == 1:
             values = values[:, :, 0]
-
         else:
             raise ValueError("Dimensi kelas pada output SHAP tidak dikenali.")
 
@@ -77,15 +191,23 @@ def _driver(
     }
 
 
+# =========================================================
+# LOCAL INTERPRETATION
+# =========================================================
+
+
 def local_recommendations(
     row: pd.Series,
     shap_row: np.ndarray,
 ) -> dict:
     """
-    Menghasilkan saran tindak lanjut berdasarkan kontribusi SHAP
-    positif pada satu observasi yang diprediksi churn.
+    Menghasilkan rekomendasi lokal untuk observasi yang diprediksi churn.
 
-    Tidak menggunakan Spearman atau ambang kontribusi buatan.
+    Aturan:
+    - Hanya menggunakan tiga fitur yang dibahas dalam Tabel 4.9.
+    - Hanya fitur dengan kontribusi SHAP positif yang direkomendasikan.
+    - Call Failure harus memiliki nilai lebih dari nol.
+    - Urutan rekomendasi berdasarkan kontribusi SHAP positif.
     """
 
     shap_row = np.asarray(shap_row, dtype=float)
@@ -97,137 +219,40 @@ def local_recommendations(
         raise ValueError("Nilai SHAP mengandung angka yang tidak valid.")
 
     contribution = dict(zip(FEATURES, shap_row))
-
     recommendations = []
 
-    # =====================================================
-    # 1. AKTIVITAS PENGGUNAAN
-    # =====================================================
+    for feature, rule in RECOMMENDATION_RULES.items():
 
-    usage_features = (
-        "Frequency of use",
-        "Seconds of Use",
-    )
+        shap_value = float(contribution[feature])
+        feature_value = row[feature]
 
-    usage_drivers = [
-        _driver(
-            feature,
-            row[feature],
-            contribution[feature],
-        )
-        for feature in usage_features
-        if contribution[feature] > 0
-    ]
+        # Rekomendasi lokal hanya dibuat untuk kontribusi positif.
+        if shap_value <= 0:
+            continue
 
-    if usage_drivers:
-
-        positive_score = sum(item["shap"] for item in usage_drivers)
+        # Call Failure tidak relevan jika tidak ada panggilan gagal.
+        if feature == "Call  Failure" and float(feature_value) <= 0:
+            continue
 
         recommendations.append(
             {
-                "judul": ("Evaluasi pola aktivitas dan kesesuaian layanan pelanggan"),
-                "saran": (
-                    "Perusahaan dapat meninjau pola frekuensi panggilan "
-                    "dan durasi penggunaan pelanggan dengan membandingkannya "
-                    "terhadap kelompok pelanggan yang memiliki karakteristik "
-                    "serupa. Hasil peninjauan tersebut dapat menjadi "
-                    "pertimbangan untuk mengevaluasi kesesuaian layanan "
-                    "dengan kebutuhan pelanggan."
-                ),
-                "alasan": (
-                    "Fitur aktivitas penggunaan memberikan kontribusi "
-                    "positif terhadap output prediksi churn pada observasi ini."
-                ),
-                "batasan": (
-                    "Nilai SHAP tidak membuktikan bahwa rendahnya aktivitas "
-                    "penggunaan menyebabkan churn. Dataset juga tidak "
-                    "menyediakan riwayat perubahan penggunaan pelanggan "
-                    "dari waktu ke waktu."
-                ),
-                "drivers": usage_drivers,
-                "skor": float(positive_score),
-            }
-        )
-
-    # =====================================================
-    # 2. PANGGILAN GAGAL
-    # =====================================================
-
-    call_failure = "Call  Failure"
-
-    if row[call_failure] > 0 and contribution[call_failure] > 0:
-
-        recommendations.append(
-            {
-                "judul": ("Evaluasi riwayat panggilan gagal pelanggan"),
-                "saran": (
-                    "Perusahaan dapat menjadikan jumlah panggilan gagal "
-                    "sebagai indikator untuk meninjau catatan penggunaan "
-                    "dan informasi operasional yang relevan. Apabila "
-                    "terdapat pola kegagalan berulang yang terkonfirmasi, "
-                    "hasil pemeriksaan dapat menjadi bahan evaluasi "
-                    "bagi bagian terkait."
-                ),
-                "alasan": (
-                    "Jumlah panggilan gagal memiliki kontribusi positif "
-                    "terhadap output prediksi churn pada observasi ini."
-                ),
-                "batasan": (
-                    "Dataset hanya mencatat jumlah panggilan gagal, "
-                    "tanpa informasi penyebab, lokasi, waktu kejadian, "
-                    "atau sumber gangguan."
-                ),
+                "judul": rule["judul"],
+                "saran": rule["saran"],
+                "alasan": rule["alasan"],
+                "batasan": rule["batasan"],
+                "dasar_penelitian": rule["dasar_penelitian"],
+                "sumber": rule["sumber"],
                 "drivers": [
                     _driver(
-                        call_failure,
-                        row[call_failure],
-                        contribution[call_failure],
+                        feature,
+                        feature_value,
+                        shap_value,
                     )
                 ],
-                "skor": float(contribution[call_failure]),
+                "skor": shap_value,
             }
         )
 
-    # =====================================================
-    # 3. KELUHAN PELANGGAN
-    # =====================================================
-
-    complains = "Complains"
-
-    if row[complains] == 1 and contribution[complains] > 0:
-
-        recommendations.append(
-            {
-                "judul": ("Penanganan dan penyelesaian keluhan pelanggan"),
-                "saran": (
-                    "Perusahaan dapat memberikan perhatian terhadap "
-                    "catatan keluhan pelanggan dengan meninjau status "
-                    "penanganan dan memastikan keluhan yang tercatat "
-                    "telah memperoleh tindak lanjut. Informasi hasil "
-                    "penanganan juga dapat menjadi bahan evaluasi "
-                    "dalam menjaga hubungan dengan pelanggan."
-                ),
-                "alasan": (
-                    "Keberadaan keluhan memberikan kontribusi positif "
-                    "terhadap output prediksi churn pada observasi ini."
-                ),
-                "batasan": (
-                    "Dataset hanya mencatat keberadaan keluhan, "
-                    "bukan isi, tingkat urgensi, status penyelesaian, "
-                    "atau penyebab keluhan."
-                ),
-                "drivers": [
-                    _driver(
-                        complains,
-                        row[complains],
-                        contribution[complains],
-                    )
-                ],
-                "skor": float(contribution[complains]),
-            }
-        )
-
-    # Urutkan berdasarkan jumlah kontribusi SHAP positif.
     recommendations.sort(
         key=lambda item: item["skor"],
         reverse=True,
@@ -242,100 +267,6 @@ def local_recommendations(
 # =========================================================
 # GLOBAL INTERPRETATION
 # =========================================================
-
-GLOBAL_RECOMMENDATION_RULES = {
-    "Frequency of use": {
-        "judul": "Pemantauan frekuensi penggunaan pelanggan",
-        "saran": (
-            "Perusahaan dapat menggunakan frekuensi penggunaan sebagai "
-            "indikator untuk memantau pola aktivitas pelanggan. Hasil "
-            "pemantauan dapat dibandingkan dengan kelompok pelanggan "
-            "yang memiliki karakteristik serupa sebagai bahan evaluasi "
-            "hubungan penggunaan layanan."
-        ),
-        "batasan": (
-            "Nilai frekuensi penggunaan tidak menjelaskan alasan "
-            "pelanggan menggunakan layanan dengan intensitas tertentu."
-        ),
-    },
-    "Call  Failure": {
-        "judul": "Evaluasi indikator panggilan gagal",
-        "saran": (
-            "Perusahaan dapat memberikan perhatian pada pola panggilan "
-            "gagal dan menggunakannya sebagai salah satu indikator "
-            "evaluasi operasional. Pemeriksaan lebih lanjut memerlukan "
-            "catatan teknis yang tidak tersedia dalam dataset penelitian."
-        ),
-        "batasan": (
-            "Jumlah panggilan gagal tidak secara langsung menunjukkan "
-            "penyebab kegagalan atau membuktikan adanya gangguan jaringan."
-        ),
-    },
-    "Seconds of Use": {
-        "judul": "Pemantauan durasi penggunaan layanan",
-        "saran": (
-            "Perusahaan dapat meninjau durasi penggunaan sebagai "
-            "indikator pola aktivitas pelanggan. Informasi tersebut "
-            "dapat dipertimbangkan bersama frekuensi penggunaan dan "
-            "karakteristik pelanggan lain untuk mengevaluasi kesesuaian "
-            "layanan."
-        ),
-        "batasan": (
-            "Durasi penggunaan tidak menjelaskan kebutuhan, kepuasan, "
-            "atau alasan pelanggan menggunakan layanan."
-        ),
-    },
-    "Complains": {
-        "judul": "Evaluasi keberadaan keluhan pelanggan",
-        "saran": (
-            "Perusahaan dapat menggunakan keberadaan keluhan sebagai "
-            "indikator untuk meninjau proses pencatatan dan penanganan "
-            "keluhan pelanggan berdasarkan informasi operasional yang "
-            "tersedia."
-        ),
-        "batasan": (
-            "Dataset hanya mencatat ada atau tidaknya keluhan, tanpa "
-            "menyediakan isi dan status penyelesaiannya."
-        ),
-    },
-    "Frequency of SMS": {
-        "judul": "Pemantauan aktivitas penggunaan SMS",
-        "saran": (
-            "Perusahaan dapat meninjau frekuensi penggunaan SMS "
-            "sebagai bagian dari gambaran aktivitas pelanggan bersama "
-            "indikator penggunaan layanan lainnya."
-        ),
-        "batasan": (
-            "Frekuensi SMS tidak menjelaskan alasan atau kebutuhan "
-            "pelanggan dalam menggunakan layanan pesan."
-        ),
-    },
-    "Distinct Called Numbers": {
-        "judul": "Evaluasi pola nomor tujuan pelanggan",
-        "saran": (
-            "Perusahaan dapat mempertimbangkan jumlah nomor tujuan unik "
-            "sebagai salah satu gambaran pola komunikasi pelanggan "
-            "bersama frekuensi dan durasi penggunaan."
-        ),
-        "batasan": (
-            "Jumlah nomor tujuan unik tidak menjelaskan identitas "
-            "penerima maupun tujuan komunikasi pelanggan."
-        ),
-    },
-    "Subscription  Length": {
-        "judul": "Evaluasi kelompok masa berlangganan",
-        "saran": (
-            "Perusahaan dapat menggunakan lama berlangganan untuk "
-            "mengelompokkan pelanggan berdasarkan durasi hubungan "
-            "berlangganan dan membandingkan pola kontribusi fitur "
-            "pada setiap kelompok."
-        ),
-        "batasan": (
-            "Lama berlangganan tidak secara langsung menunjukkan "
-            "tingkat kepuasan atau loyalitas pelanggan."
-        ),
-    },
-}
 
 
 def global_feature_summary(
@@ -393,20 +324,26 @@ def global_recommendations(
     top_n: int = TOP_N_GLOBAL,
 ) -> list:
     """
-    Membuat saran global dari fitur dengan Mean |SHAP| tertinggi.
+    Membuat rekomendasi global berdasarkan peringkat Mean |SHAP|.
+
+    Mean |SHAP| digunakan untuk menentukan prioritas fitur,
+    bukan untuk menyimpulkan arah pengaruh fitur.
     """
 
     recommendations = []
 
-    for _, row in summary.head(top_n).iterrows():
+    # Batasi rekomendasi pada tiga fitur yang memiliki dasar penelitian.
+    eligible = summary[
+        summary["feature_key"].isin(RECOMMENDATION_RULES.keys())
+    ].sort_values(
+        "Mean |SHAP|",
+        ascending=False,
+    )
+
+    for _, row in eligible.head(top_n).iterrows():
 
         feature = row["feature_key"]
-
-        rule = GLOBAL_RECOMMENDATION_RULES.get(feature)
-
-        if rule is None:
-
-            continue
+        rule = RECOMMENDATION_RULES[feature]
 
         recommendations.append(
             {
@@ -416,6 +353,8 @@ def global_recommendations(
                 "judul": rule["judul"],
                 "saran": rule["saran"],
                 "batasan": rule["batasan"],
+                "dasar_penelitian": rule["dasar_penelitian"],
+                "sumber": rule["sumber"],
             }
         )
 

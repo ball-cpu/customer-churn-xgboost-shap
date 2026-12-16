@@ -8,11 +8,6 @@ MODEL_NAME = "gemini-3.5-flash-lite"
 
 
 def mark_ai_pending(pending_key: str, result_key: str):
-    """
-    Mengunci permintaan ketika tombol ditekan.
-    Mencegah permintaan berulang selama proses berjalan
-    maupun setelah hasil berhasil dibuat.
-    """
     if not st.session_state.get(pending_key, False) and not st.session_state.get(
         result_key
     ):
