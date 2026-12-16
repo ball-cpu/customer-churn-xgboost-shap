@@ -10,7 +10,7 @@ This project includes a research notebook for model development and evaluation, 
 - **Batch Prediction:** Upload CSV files to predict multiple customer records.
 - **Local Interpretation:** Explain individual predictions using SHAP waterfall plots.
 - **Global Interpretation:** Analyze feature contributions using SHAP summary plots and mean absolute SHAP values.
-- **Recommendation Support:** Provide recommendations based on model interpretation and supporting research.
+- **Recommendation Support:** Generate recommendations based on model interpretation and supporting research.
 - **CSV Export:** Export prediction results for further analysis.
 - **Input Validation:** Validate required columns and numeric values.
 
@@ -85,7 +85,6 @@ customer-churn-xgboost-shap/
 ├── Customer_Churn.py
 ├── style.py
 ├── requirements.txt
-├── .gitignore
 └── README.md
 ```
 
@@ -102,7 +101,7 @@ cd customer-churn-xgboost-shap
 
 Python 3.13 is recommended.
 
-**Windows:**
+**Windows (PowerShell):**
 
 ```powershell
 python -m venv .venv
@@ -123,9 +122,40 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
+## API Configuration
+
+The application uses the Google Gemini API to support AI-generated recommendations.
+
+An API key is required to use this feature.
+
+### 1. Get a Gemini API Key
+
+Obtain an API key through [Google AI Studio](https://aistudio.google.com/apikey).
+
+### 2. Configure Streamlit Secrets
+
+Create a `.streamlit/secrets.toml` file in the project root directory.
+
+Add your API key:
+
+```toml
+API_KEY = "YOUR_GEMINI_API_KEY"
+```
+
+Replace `YOUR_GEMINI_API_KEY` with your actual API key.
+
+**Important:**
+
+- Never publish your API key in a public repository.
+- Do not commit `.streamlit/secrets.toml` to Git.
+- Keep your API key private and use Streamlit Secrets for local configuration.
+- The `.gitignore` file excludes `.streamlit/secrets.toml` from Git tracking.
+
+The Gemini API configuration is used by the AI recommendation feature. It is separate from the pre-trained XGBoost model.
+
 ## Running the Streamlit Application
 
-After installing the dependencies, run:
+After installing the dependencies and configuring the API key, run:
 
 ```bash
 streamlit run Customer_Churn.py
